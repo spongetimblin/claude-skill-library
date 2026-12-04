@@ -25,6 +25,7 @@ After the report, you can ask it to commit and push its edits, walk you through 
 |---|---|
 | `SKILL.md` | The skill: scope, the "never" rules, the checklist, the apply rule, the ledger format, the report, and what it may do after the report. |
 | `scripts/claude-md-paths.py` | Lists the backticked paths in a CLAUDE.md that don't exist in its repo. Read-only. |
+| `scripts/npm-fix-preview.py` | Shows what `npm audit fix` would change, run on copies of the lockfile in a temporary folder, and checks npm's record of what is installed. Read-only. |
 
 The skill creates `audit-ledger.md` (findings per app) and `improvement-log.md` (its own suggest-only friction log) in its folder on first use.
 

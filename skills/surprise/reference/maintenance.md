@@ -17,7 +17,7 @@ Everything else in this file still applies, including what is left out of every 
 
 ## The order of work
 
-The list order is the priority when budget is short. One agent per asset or per batch of small assets, never two on the same asset. Give an agent three to five small assets at a time (skills, tasks, CLAUDE.md files), with one report section for each, so that fewer notifications reach the main thread; an app, a site or an MCP server keeps an agent of its own (on one run the main thread's context, not the weekly limit, ended the night). How many run at once is set by the pace rule in "Budget and models" in `SKILL.md`: at most four agents that may edit at a time, and as many read-only agents as the pace needs. The mid-size model for audits, the small model for bulk extraction that a script or a second agent verifies, a script for anything computable. Read usage before starting each agent.
+The list order is the priority when budget is short. One agent per asset or per batch of small assets, never two on the same asset. Give an agent three to five small assets at a time (skills, tasks, CLAUDE.md files), with one report section for each, so that fewer notifications reach the main thread; an app, a site or an MCP server keeps an agent of its own (on one run the main thread's context, not the weekly limit, ended the night). In steps 3 to 7 the batches are handed out through the queue in "The batch queue" below, where one worker does up to three batches in a row. How many run at once is set by the pace rule in "Budget and models" in `SKILL.md`: at most four agents that may edit at a time, and as many read-only agents as the pace needs. The mid-size model for audits, the small model for bulk extraction that a script or a second agent verifies, a script for anything computable. Read usage before starting each agent.
 
 1. **The maintenance skills named in the Setup section of `SKILL.md`,** as written. A log or file whose own rules keep a change for a session with the user present is left as it is: overnight the skill records its recommended answer and changes nothing, and that is not a failure.
 2. **Whatever those skills skipped as unchanged:** run them again, naming what was skipped.
@@ -37,6 +37,24 @@ Step 1 follows those skills' own rules. Steps 2 to 8 follow this file. "CLAUDE.m
 **Projects on hold are skipped in every step.** A folder whose CLAUDE.md says it is on hold gets no review, finding, patch or proposal. Don't open it beyond reading that line.
 
 **A credentials check is scoped before it starts.** It covers only the assets in the list above (the apps, skills, tasks, CLAUDE.md files and site repos), and its brief names them. It reports a location and a kind, never a value, and it compares no values. It does not read the user's personal records, session transcripts or chat exports. Before reporting a credential, read the file's own notes: one marked as kept on purpose, such as a demo password, is not a finding. On the second run a sweep was first briefed across the user's whole cloud drive, Documents, Desktop and Downloads, and it reported credentials they did not want raised.
+
+## The batch queue (steps 3 to 7)
+
+Work in steps 3 to 7 is handed out through a queue, so that one agent does several batches and fewer final messages reach the main thread. On the run that introduced it, the main thread's context was rising about a point with each notification; with the queue, notifications fell to roughly a third, and the hand-off came at 54% of its context after about 120 agents. Step 1 is not queued: each maintenance skill keeps its own agent.
+
+**The main thread sets it up:**
+
+- A planner agent (the mid-size model, read-only apart from the files it writes) reads this file and the maintenance ledger and writes `_briefs/maint-batches.md`: one line per batch with an id (`M01`, `M02` and so on), the step, the assets by full path, whether each changed since its last check, and `may edit` or `read-only`. It also writes `_briefs/maintenance.md`, the run's own notes: the date, the steps skipped, the deadline, and where reports and findings go.
+- Each worker is started as an EDIT worker or a READ-ONLY worker, with a prompt of a few lines: which kind it is, the files to read once (`RULES.md`, `MAINTENANCE.md`, `_briefs/read-only-review.md`, `_briefs/maintenance.md`, `_briefs/maint-batches.md`), and the batch ids it may claim, in order. At most four EDIT workers run at a time; READ-ONLY workers are started at the pace the line needs.
+- Start the planner for the next round when about ten batches are left unclaimed, not when the queue is empty. On the first run with the queue, rounds planned only once the queue was empty took about 12 minutes each to be ready, and the pace ran thin for a few minutes every time.
+
+**Each worker, in a loop:**
+
+1. Check `date`. Past the deadline in `_briefs/maintenance.md`, stop.
+2. Claim the next id on its list: `mkdir "<run folder>/maintenance/claims/<ID>" 2>/dev/null && echo claimed`. Only a `mkdir` that prints "claimed" gives the worker that batch. If it prints nothing, another worker has it: go to the next id. Skip any id that already has a report in `maintenance/`. Before these two rules were in the brief, two batches were each done twice.
+3. Do the batch as its line in `_briefs/maint-batches.md` says, as if its prompt had named it, with the batch id as the step name for its files: the report goes in `maintenance/<ID>-report.md` and each finding is appended to `maintenance/all-findings.md`. An EDIT worker follows rule 0 of `RULES.md`, the safe-fix rule and "CLAUDE.md files: extra care"; a READ-ONLY worker changes no file of the user's.
+4. Append one line to `maintenance/queue-log.md` with `>>`: the time, its name, the batch id, the finding counts, and the files changed.
+5. After three batches, or when no id on its list is left, stop. Its final message, once, is under 60 words: the batches it did, findings by seriousness, and every file changed outside the run folder.
 
 ## CLAUDE.md files: extra care (every step)
 
