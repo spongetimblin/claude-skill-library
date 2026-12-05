@@ -47,7 +47,9 @@ Arguments: `$ARGUMENTS` (a path and/or the word `commit`).
 
 - **The project is the truth about its own state; CLAUDE.md conforms to the project** — never the other way around. Never change the project to make the file's claim true.
 - **Fix factual drift directly** (stale paths, wrong counts, dead references). **Propose rule changes** — anything that alters what sessions are told to do — rather than making them silently; list them in the report for the user's decision. Never remove a rule without their explicit OK.
+- A threshold, limit, schedule, date, model name or person's name that the project contradicts is a proposal, not a fix: either side may be the one that drifted.
 - After any consolidation, verify mechanically (string-match against the pre-edit version, e.g. `git show HEAD:<path>`) that **every load-bearing rule survived**.
+- If the file is not tracked in git, copy it to the scratchpad before the first edit and compare against that copy.
 - Follow the file's own conventions (date-stamped rules, origin notes, formatting). If it keeps rule origins in a companion file, put new origins there.
 - Verify every edit on disk after making it.
 

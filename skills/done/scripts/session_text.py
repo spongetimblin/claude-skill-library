@@ -10,7 +10,7 @@ that is still in context. Standard library only.
     python3 session_text.py                 this session
     python3 session_text.py PATH.jsonl      another transcript
     python3 session_text.py --all           every turn, not only the summarized ones
-    python3 session_text.py --max-chars N   longest text kept per message (800)
+    python3 session_text.py --max-chars N   longest text kept per message of Claude's (800); the user's are kept whole
     python3 session_text.py --out FILE      where to save the text if it is too long to print
     python3 session_text.py --at "2026-11-21 13:33"
                                             each message at that time, in full with nothing cut
@@ -30,7 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECTS = Path.home() / ".claude" / "projects"
-SKIP_TAGS = re.compile(r"<(system-reminder|task-notification)\b.*?</\1>", re.S)
+SKIP_TAGS = re.compile(r"<(system-reminder|task-notification|ci-monitor-event)\b.*?</\1>", re.S)
 PRINT_LIMIT = 20000   # above this, a tool's display cuts the output, so save it to a file
 LIST_CHARS = 120      # longest line kept per user message in the short list
 
@@ -146,7 +146,9 @@ def main():
     if not shown:
         print("Nothing in this session was summarized, so every turn is already in context.")
         return
-    full = "\n".join(f"[{stamp}] {role}: {shorten(text, args.max_chars)}\n" for stamp, role, text in shown)
+    # The user's own messages are kept whole: a request in the middle of a long one would otherwise be in neither
+    # the one-line list nor the saved file (2026-11-26 overnight review).
+    full = "\n".join(f"[{stamp}] {role}: {text if role == 'USER' else shorten(text, args.max_chars)}\n" for stamp, role, text in shown)
     if len(full) <= PRINT_LIMIT:
         print(full)
         return

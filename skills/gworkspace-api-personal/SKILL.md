@@ -73,7 +73,7 @@ EOF
 
 From Python, add the `scripts` folder to `sys.path`, then `from gws_call import call`; `call("read_range", spreadsheet_id=..., sheet=..., range=...)` returns the `result` or raises.
 
-Each response is one JSON line: `{"ok":true,"result":{...}}` or `{"ok":false,"error":"..."}`; always check `ok`. A healthy call takes 1 to 3 seconds. One that had to be resent takes 10 to 40 and carries `"attempts": N`; the retry notes go to stderr. Exit codes are in the script's docstring.
+Each response is one JSON line: `{"ok":true,"result":{...}}` or `{"ok":false,"error":"..."}`; always check `ok`. A healthy call takes 1 to 3 seconds. One that had to be resent takes 10 to 40 and carries `"attempts": N`; the retry notes go to stderr. Exit codes are in the script's docstring. Give the Bash call a timeout of 400000 ms: a request that stalls on every attempt takes about 5.6 minutes before the client gives up.
 
 What the client does when a reply is lost:
 
@@ -134,6 +134,7 @@ Docs caveats, learned on the work twin 2026-09-04 and confirmed here on a throwa
 7. Every mutation (sheet or doc) is auto-logged (with old values) to the "Claude Sheets Audit (gsheets-personal)" spreadsheet, which sits with the script in your Drive; mention this if the user worries about an overwrite.
 8. Caps: reads ≤ 20,000 cells, writes ≤ 5,000 cells per call; `doc_get_text` output ≤ 200,000 chars (use `contains` to narrow). Split larger jobs.
 9. This path can't do everything (no row inserts, tab creation, formatting, comments, filters for sheets; no tables, images, or partial-run formatting for docs). If a task needs an op that doesn't exist, use the Sheets or Docs connector when the session has it (their batch-update tools cover row inserts, formatting, new tabs, filters, partial-cell links, and doc tables and text styles). Otherwise tell the user and propose adding the op to `Code.gs` (they redeploy; URL stays the same). Don't fall back to Claude in Chrome without asking.
+10. Pass `expect_count` with `doc_replace_text` and `doc_set_link`, set to the count `doc_get_text` showed. Without it, every occurrence changes.
 
 ## Reading (no write needed)
 

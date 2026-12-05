@@ -12,4 +12,4 @@ Copy this folder to `~/.claude/skills/next-step/`. It needs nothing else, but it
 
 At the end of each walk-through, Claude adds a short note on what got in the way to `improvement-log.md` in the skill's folder, and from time to time proposes changes there for you to review. It never changes the skill itself.
 
-Claude never sends, pays or deletes anything in this loop; those steps are yours. Publishing is yours only when no API or connector can do it; otherwise Claude publishes after your go-ahead.
+Claude never pays for anything in this loop, and sends, submits or deletes only after your yes to that one action. Publishing is yours only when no API or connector can do it; otherwise Claude publishes after your go-ahead.

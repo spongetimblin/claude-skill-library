@@ -2,8 +2,7 @@
 """Client for the gworkspace-api-personal web app (the personal account,
 you@example.com). See ../SKILL.md for the ops.
 
-This is the personal skill's own copy. The work skill has a separate copy at
-~/.claude/skills/ko-gworkspace-api/scripts/gws_call.py that calls only the
+This is the personal skill's own copy. The work skill has a separate copy in its own folder that calls only the
 work web app. The two share no files, variables or state. A change to the
 retry logic in one should be made in the other as well.
 

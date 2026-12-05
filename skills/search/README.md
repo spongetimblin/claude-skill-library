@@ -87,9 +87,10 @@ Each scope has a `"name"`, one word not starting with `-`, and any of these rule
 - `"accounts"`: account labels, from `accounts` or `export_accounts`. Every session and chat on these accounts is in the scope.
 - `"path_contains"`: pieces of a folder path, compared in lower case. A session is in the scope when one of them appears in its working folder, the folder it started in, the folders picked for a Cowork session, or, for a terminal session, the name of its transcript folder under `~/.claude/projects`.
 - `"task_prefixes"`: the start of a scheduled task's id. Runs of those tasks are in the scope.
+- `"title_prefixes"`: the start of a session's title, such as an emoji. A session whose title starts with one is in the scope.
 - `"chat_lists"`: glob patterns, relative to the `exports` folder, of text files. Every chat whose id appears in one of those files is in the scope. Use it for chats that belong to a scope their account does not, such as work chats held in a personal account. Any format works: the script picks out anything shaped like a chat id (a UUID), so a list of claude.ai chat links will do.
 
-A session or chat belongs to the first scope with any rule that matches it. `path_contains` and `task_prefixes` apply to sessions only, `chat_lists` to chats only, and `accounts` to both.
+A session or chat belongs to the first scope with any rule that matches it. `path_contains`, `task_prefixes` and `title_prefixes` apply to sessions only, `chat_lists` to chats only, and `accounts` to both.
 
 ### Example
 

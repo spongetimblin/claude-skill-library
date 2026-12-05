@@ -43,7 +43,7 @@ folder id, skips Chat, and has no scopes.
 A scope is a named part of the sessions, such as work and everything else,
 defined in config.json. A session or chat belongs to the first scope with a
 rule that matches it: its account, a piece of its folder path, the start of
-its scheduled task's id, or, for a chat, a list file that holds its id. What
+its scheduled task's id or of its title, or, for a chat, a list file that holds its id. What
 matches no scope goes to "default_scope", or to no scope when that is not set.
 A word is taken as a scope only when it comes first and config.json defines
 it, as a scope's name or as an alias for one in "scope_aliases"; otherwise it
@@ -100,7 +100,7 @@ DEFAULT_INDEX = SKILL_DIR / "data" / "search-index.db"
 # says which session is on which topic, and shows a session in the app (--open).
 SESSIONS_SCRIPT = Path(__file__).resolve().parent / "sessions.py"
 
-SCHEMA = 3   # 2: the text typed after a slash command is kept. 3: and messages typed while Claude worked
+SCHEMA = 4   # 2: the text typed after a slash command is kept. 3: and messages typed while Claude worked. 4: PR monitor events left out
 DEFAULT_LIMIT = 8
 NEAR_WORDS = 60   # how close together, in words, counts as about the same thing
 STALE_EXPORT_DAYS = 30
@@ -113,7 +113,7 @@ DATED = re.compile(r"\d{4}\.\d{2}\.\d{2}")
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 # Text the app wraps around a message. None of it is something the user typed.
 WRAPPED = re.compile(
-    r"<(system-reminder|local-command-[a-z-]+|command-[a-z-]+|task-notification)\b[^>]*>.*?</\1>",
+    r"<(system-reminder|local-command-[a-z-]+|command-[a-z-]+|task-notification|ci-monitor-event)\b[^>]*>.*?</\1>",
     re.S)
 # A slash command is stored as tags too, but its name and the text after it are
 # what the user typed, so those two are kept.
@@ -161,7 +161,7 @@ def emoji_in(word):
 # ---------------------------------------------------------------- settings
 
 KEYS = ("exports", "export_accounts", "accounts", "apps", "scopes", "default_scope", "scope_aliases", "index")
-RULES = ("accounts", "path_contains", "task_prefixes", "chat_lists")
+RULES = ("accounts", "path_contains", "task_prefixes", "title_prefixes", "chat_lists")
 NO_SCOPE = "no scope"
 SCOPE_NAME = re.compile(r"[^\s-]\S*")   # one word, not starting with "-"
 
@@ -309,13 +309,15 @@ def app_label(name):
     return CFG.apps.get(name) or f"{name} app"
 
 
-def session_scope(account, task, paths):
+def session_scope(account, task, paths, title=""):
     """The first scope with a rule that matches this session, or the default scope."""
     task = task or ""
+    title = title or ""
     low = [(p or "").lower() for p in paths]
     for s in CFG.scopes:
         if (account in s["accounts"]
                 or any(task.startswith(prefix) for prefix in s["task_prefixes"])
+                or any(title.startswith(prefix) for prefix in s["title_prefixes"])
                 or any(mark in p for mark in s["path_contains"] for p in low)):
             return s["name"]
     return CFG.default_scope
@@ -595,7 +597,7 @@ def index_sessions(db, files, source, transcripts, problems):
         older = [t for t in meta.get("previousTitles") or [] if isinstance(t, str)]
         put(db, key, {
             "source": source, "account": account,
-            "scope": session_scope(account, task, paths),
+            "scope": session_scope(account, task, paths, title),
             "title": title, "folder": folder_name(where), "place": rec.parts[-5],
             "session_id": meta.get("sessionId") or rec.stem, "cli_id": cli, "url": None,
             "created": meta.get("createdAt"), "updated": meta.get("lastActivityAt") or meta.get("createdAt"),
@@ -618,7 +620,7 @@ def index_sessions(db, files, source, transcripts, problems):
             body, title, where, first, last = read
             put(db, key, {
                 "source": "code", "account": UNKNOWN,
-                "scope": session_scope(UNKNOWN, "", [where, script.parent.name]),
+                "scope": session_scope(UNKNOWN, "", [where, script.parent.name], title),
                 "title": title or "(untitled)", "folder": folder_name(where), "place": "",
                 "session_id": "", "cli_id": cli, "url": None, "created": first,
                 "updated": last, "archived": 0, "scheduled": "",
