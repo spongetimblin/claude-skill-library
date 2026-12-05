@@ -56,13 +56,13 @@ Needs a browser Claude can run JavaScript in: the Claude desktop app's built-in 
 
 1. Start the receiver in the background. It takes one POST and exits, or gives up after 5 minutes:
    ```bash
-   python3 -I ~/.claude/skills/video-transcript/scripts/receive_post.py "<scratch folder>/panel.txt"
+   python3 -I ~/.claude/skills/video-transcript/scripts/receive_post.py "<scratch folder>/panel-<video id>.txt"
    ```
 2. Open the plain watch link, `https://www.youtube.com/watch?v=<id>`, in the browser. If the video needs a sign-in, ask the user to sign in there and say "done".
 3. Read `~/.claude/skills/video-transcript/scripts/panel_extract.js` and run its whole text in the page. It opens the panel, reads every line and submits them; it returns `SENT <n> lines` or `NO_TRANSCRIPT_PANEL`. The tab then shows "Transcript saved", which is expected.
-4. Format it, with the link so the header and chapters come from the video's details:
+4. Check the receiver's output first: go on only when it says `saved <n> characters`. If it failed to start (port 8765 in use) or ended with nothing posted, use the fallback in the last paragraph of this section. Then format it, with the link so the header and chapters come from the video's details:
    ```bash
-   python3 -I ~/.claude/skills/video-transcript/scripts/get_transcript.py "<link>" --from-panel "<scratch folder>/panel.txt"
+   python3 -I ~/.claude/skills/video-transcript/scripts/get_transcript.py "<link>" --from-panel "<scratch folder>/panel-<video id>.txt"
    ```
    If the details lookup itself is blocked, add `--title "<title from the page>"` and leave the link out.
 
@@ -84,7 +84,7 @@ Needs a local Whisper install (see the README). On Apple Silicon, `mlx-whisper` 
    mlx_whisper "<scratch folder>/audio.m4a" --model mlx-community/whisper-large-v3-turbo -f srt -o "<scratch folder>/whisper"
    whisper "<scratch folder>/audio.m4a" --model turbo --output_format srt --output_dir "<scratch folder>/whisper"
    ```
-   Pass names from the title or description as an initial prompt (`--initial-prompt` / `--initial_prompt`) to help with spelling.
+   Pass names from the title or description as an initial prompt (`--initial-prompt` / `--initial_prompt`) to help with spelling. When the video is not in English, pass `--language <code>`; without it, Whisper guesses the language from the first 30 seconds.
 4. Format it. If the SRT carries speaker labels (`Speaker 1: ...`, from a transcriber that does diarization), the script keeps them when there is more than one voice:
    ```bash
    python3 -I ~/.claude/skills/video-transcript/scripts/get_transcript.py "<link>" --from-subs "<scratch folder>/whisper/audio.srt"
@@ -117,7 +117,7 @@ Lead with the result: the file's full path, the video's title and length, and wh
 
 ## Reflect and improve (SUGGEST ONLY)
 
-Last step of every run, including runs that failed or stopped early, after the report.
+Last step of every run, written just before the report, because the report has to be the last thing in the turn. It also runs when a run fails or stops early.
 
 **This skill never edits itself.** It writes suggestions to a log that the user reviews: `~/.claude/skills/video-transcript/improvement-log.md`, newest entries on top. Create the file if it does not exist.
 

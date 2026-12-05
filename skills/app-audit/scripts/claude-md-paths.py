@@ -7,7 +7,8 @@ A token is each whitespace-separated word inside a one-line backticked
 span, with anything up to a "=" dropped (`FOO=/x cmd a/b.py` gives /x, cmd
 and a/b.py). A token counts as a path when it holds a "/" or ends in a code or doc
 extension. It is found when it exists under the repo root or one of the
-extra base dirs, or when a tracked file ends with it. Routes (/friends),
+extra base dirs, or when a tracked file ends with it; a path starting with ~
+is checked under the home folder. Routes (/friends),
 URL schemes and naming templates show up as "missing" and need a look by hand.
 """
 import os, re, subprocess, sys
@@ -22,7 +23,11 @@ tracked = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, t
 missing = []
 for c in cands:
     c = c.rstrip(".,;:)")
-    if c.startswith(("http", "~", "$", "@", "--")) or "*" in c or "<" in c:
+    if c.startswith(("http", "$", "@", "--")) or "*" in c or "<" in c:
+        continue
+    if c.startswith("~"):
+        if not os.path.exists(os.path.expanduser(c)):
+            missing.append(c)
         continue
     if any(os.path.exists(os.path.join(root, b + c)) for b in bases):
         continue

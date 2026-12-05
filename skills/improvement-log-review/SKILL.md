@@ -59,8 +59,11 @@ Take one skill or task at a time. Finish it completely, including the record in 
 
 - Every item tagged `STATUS: AWAITING REVIEW`.
 - Every proposal in a friction note newer than the last synthesis or review entry, tagged or not. A note that only records what happened is not an item.
+- Judge 'newer' by date and time, not by where an entry sits. A log that groups each day's lines under one heading can hold a line timed after a review below that review's entry: read every line timed after the last one the previous review says it covered.
 
 The same proposal raised in several entries is one item. Decide it once and mark it in every place it appears.
+
+When two open items contradict, decide them together: apply the one the newer evidence supports and decline the other, saying why. If the choice is a preference of the user's, put it to them (step 4).
 
 ## 4. Decide each item
 
@@ -88,6 +91,7 @@ These items stay `AWAITING REVIEW`. Put them to the user at the end in one messa
 ## 5. Apply
 
 - Make the smallest edit that does what the proposal says, in the voice of the file being edited. Leave existing text as it is.
+- Before the first edit to a skill's files, find what else depends on it: other skills or tasks that run it, use its files or point at its paths. After the edit, check that each still works with the change, and fix any path that no longer exists.
 - Put the change in the file that holds the rule. When a task's `SKILL.md` only launches an instructions file elsewhere, the change goes in that file.
 - When a change alters when or how a skill is triggered, update the `description` in its frontmatter too.
 - When a file is moved or renamed, search for references to the old path and update them in the same step.
@@ -120,6 +124,8 @@ Do not add new `AWAITING REVIEW` proposals of your own. If the review turned up 
 ## 7. Archive check
 
 Check each reviewed log's size with `wc -c`. If it is over about 100 KB, archive it now, following rule G of `reflect-and-improve-prompt.md` in this folder. Read the rule from that file rather than working from memory.
+
+When the log shares its folder with another log, name the archive after the log (`<log file name without .md>-archive-through-YYYY-MM.md`). If the archive already exists, add to it; never replace it. Write the archive and read it back before removing anything from the live log.
 
 ## 8. Verify and report
 

@@ -36,13 +36,15 @@ Fill these in before the first run.
 - **Folder rules outrank this skill.** If the destination, or a folder above it, has a `CLAUDE.md` or README with filing rules, read it first.
 - **If the user names a folder** ("it should go somewhere in ..."), stay inside it.
 - **Leave the "folders to leave alone" alone.** Advise on something in one only when the user pastes its path.
+- **A folder that is a Git repo** (list it with `ls -A`; a `.git` folder or file is inside): say so in the recommendation. Sync clients such as Google Drive or Dropbox can damage a `.git` folder, so when the destination is a synced folder, recommend keeping the Git data outside it (`git init --separate-git-dir` or `git clone --separate-git-dir` leaves a one-line `.git` file in its place). After moving any repo, run `git worktree repair` if it has linked worktrees.
+- **When another of the user's skills processes that kind of thing** (a receipt, a medical record), say so in the recommendation before filing it.
 - Never print a password, key or account number found in a file; say what kind of thing it is.
 - No medical, legal or financial advice about what a document says. Describe it only as far as filing needs.
 
 ## Steps
 
 1. **Read `places.md`** in this skill's folder: the homes the user has already approved, and how files are named there.
-2. **Look at each path.** For a folder, list it and look at what is inside. Shrink a large photo into a scratch folder before reading it (on a Mac, `sips -Z 1600 "<file>" --out "<scratch copy>"`). Read a PDF's text with `pdftotext`. Note what the thing is, whose it is, and the date it is about.
+2. **Look at each path.** For a folder, list it and look at what is inside. Shrink a large photo into a scratch folder as a JPEG before reading it (on a Mac, `sips -Z 1600 -s format jpeg "<file>" --out "<scratch copy>.jpg"`); without `-s format jpeg`, an iPhone HEIC stays HEIC even under a `.jpg` name, and the Read tool cannot open it. Read a PDF's text with `pdftotext`. Note what the thing is, whose it is, and the date it is about.
 3. **Find the home,** in this order:
    - a line in `places.md`;
    - an existing folder for the same thing. Search by name with `find` under the filing root. Spotlight (`mdfind`) is faster but can return short results, so confirm "no such folder" with `find`;

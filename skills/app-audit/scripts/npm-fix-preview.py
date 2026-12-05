@@ -120,7 +120,8 @@ with tempfile.TemporaryDirectory(prefix="npm-fix-preview-") as tmp:
     # 3 and 4. what each fix would change
     for name, extra in (("plain", []), ("prod", ["--omit=dev"])):
         r = npm(dirs[name], "audit", "fix", "--package-lock-only", *extra)
-        if not os.path.exists(os.path.join(dirs[name], "package-lock.json")):
+        # npm exits 1 whenever advisories remain, so only its error lines mean the fix failed.
+        if r.returncode != 0 and ("npm error" in r.stderr or "npm ERR!" in r.stderr):
             sys.exit(f"npm audit fix failed in the copy:\n{r.stderr[-600:]}")
     show("3. A PLAIN `npm audit fix` WOULD CHANGE", lock, packages(os.path.join(dirs["plain"], "package-lock.json")))
     prod_lock = packages(os.path.join(dirs["prod"], "package-lock.json"))

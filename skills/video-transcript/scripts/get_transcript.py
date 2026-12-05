@@ -42,8 +42,11 @@ from datetime import datetime
 from pathlib import Path
 
 
+LAST = {"status": None}  # the last result()'s status, for a playlist's not_transcribed list
+
+
 def result(status, code, **kw):
-    kw["status"] = status
+    kw["status"] = LAST["status"] = status
     print("RESULT " + json.dumps(kw, ensure_ascii=False))
     sys.exit(code)
 
@@ -51,13 +54,16 @@ def result(status, code, **kw):
 # ---------- yt-dlp ----------
 
 def run_ytdlp(args, timeout=300):
-    p = subprocess.run(["yt-dlp", "--no-warnings", *args], capture_output=True, text=True, timeout=timeout)
+    try:
+        p = subprocess.run(["yt-dlp", "--no-warnings", *args], capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:  # reported as an error, so the RESULT line still comes
+        return 1, "", f"yt-dlp did not finish in {timeout} seconds"
     return p.returncode, p.stdout, p.stderr
 
 
 def classify_error(err):
     e = err.lower()
-    if "429" in e or "too many requests" in e or "not a bot" in e or "page needs to be reloaded" in e:
+    if re.search(r"\b429\b", e) or "too many requests" in e or "not a bot" in e or "page needs to be reloaded" in e:
         return "blocked"
     if any(s in e for s in ("sign in", "members-only", "member", "private video", "login", "your age", "age-restricted", "age restricted", "cookies")):
         return "needs_signin"
@@ -195,7 +201,9 @@ def units_from_cues(path):
             continue
         speaker = None
         sm = re.match(r"^((?:SPEAKER_\d+|Speaker \d+|[A-Z][\w.' -]{0,40})):\s+(.*)$", new)
-        if sm and len(sm.group(1).split()) <= 4:
+        if sm and len(sm.group(1).split()) <= 4 and (
+                re.fullmatch(r"Left channel|Right channel", sm.group(1))
+                or all(w[0].isupper() or w[0].isdigit() for w in sm.group(1).split())):
             speaker, new = sm.group(1), sm.group(2)
         units.append((start, new, speaker))
     return units
@@ -443,10 +451,11 @@ def main():
         width = len(str(len(entries)))
         for i, e in enumerate(entries, 1):
             vurl = e.get("url") or f"https://www.youtube.com/watch?v={e.get('id')}"
+            LAST["status"] = None
             try:
                 info = one_video(vurl, args, folder, prefix=f"{i:0{width}d} ")
             except SystemExit:
-                info = {"status": "failed", "title": e.get("title"), "url": vurl}
+                info = {"status": LAST["status"] or "failed", "title": e.get("title"), "url": vurl}
             (done if info.get("status") == "ok" else missing).append(info)
             print(f"{i}/{len(entries)} {info.get('status')}: {info.get('title')}", flush=True)
             time.sleep(3)

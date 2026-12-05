@@ -30,7 +30,7 @@ NON-NEGOTIABLE RULES:
 3. Keep it lightweight: it shouldn't bloat runtime or the skill's normal output.
 
 WHAT TO IMPLEMENT:
-A. Create a dedicated `improvement-log.md` in the skill's existing data/output folder (wherever its other working files live; if it has none, pick a sensible stable path and tell me). Seed it with a short header that explains: it's a suggest-only friction + improvement log, the skill writes here but never edits itself, and how I review/apply suggestions. Newest entries on top.
+A. Create a dedicated `improvement-log.md` in the skill's existing data/output folder (wherever its other working files live; if it has none, pick a sensible stable path and tell me). Seed it with a short header that explains: it's a suggest-only friction + improvement log, the skill writes here but never edits itself, and how I review/apply suggestions. End the header with the marker line `<!-- New entries go below this line, newest first. -->` and add every entry directly under it, so the newest is on top.
 B. Add this improvement log to the skill's list of known working files, so the agent reads recent entries during the weekly synthesis.
 C. Add a "Reflect & improve (SUGGEST ONLY)" section as the skill's final step, containing:
    - EVERY RUN (light friction note): add a dated 1–3 line entry at the top of the log capturing this run's friction, such as tools/sources that errored or returned an empty/JS-shell response, dead or stale data, steps that wasted effort, coverage gaps, and any calibration/quality observations specific to this skill's job. "No notable friction" is a valid entry.

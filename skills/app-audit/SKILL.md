@@ -76,6 +76,8 @@ Do not read the whole ledger here. It grows with every audit and can run to tens
 
 An app with no git is unchanged when no file in it is newer than the ledger's audit date (`find <app> -type f -newermt <date> -not -path '*/node_modules/*'`).
 
+When an app's repo sits inside a folder whose own `CLAUDE.md` is in no repo, check that file with the app, and count the app as changed when it is newer than the ledger's audit date (`find <folder> -maxdepth 1 -name CLAUDE.md -newermt <date>`).
+
 ## 2. Read before judging
 
 Take one app at a time. Finish it completely, including its ledger section, before starting the next, so an interrupted session leaves no app half-audited.
@@ -176,6 +178,7 @@ Changed by the last audit: README.md.
 - **Open** holds every reported finding that is still true. At each audit, recheck each against the current code before carrying it forward, remove one that has been fixed, and say in the History line how many were cleared.
 - **Declined** holds findings the user said not to raise again, each with their reason. When the user declined one until a condition is met and the condition has come true (a release that allows the fix, say), the finding moves back to Open with one sentence of its history, its Declined entry is removed, and the report lists it as reopened. Only the user moves a finding here.
 - **History** gets one line per audit. Work done after the report gets its own line: `- 2026-10-01, after the audit, at the user's instruction: <what was done> (cleared 2).` When a fix was committed, name the commit, so the next audit can check it with `git show`.
+- When an app's section passes about 20 KB, move its History lines older than three months into `audit-ledger-history.md` next to the ledger, under the app's heading, and leave one line saying where they went. Open and Declined entries stay.
 - "Last audit" records the date, the commit, and the files `git status --short` lists at the end. "Changed by the last audit" lists the files this audit edited. Step 1 depends on both lines. For an app with no git, "Last audit" gives the audit date and the date of the app's newest file instead: `Last audit: 2026-10-01. No git; newest file 2026-09-28.`
 - An app that has left scope (moved into a folder that is never audited, or deleted) keeps its section, with a last History line that says when it left and where it went. That line clears its Open findings, and the section is not rechecked or reported again.
 
