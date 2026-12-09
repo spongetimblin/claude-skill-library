@@ -7,7 +7,7 @@ allowed-tools: Bash(~/.claude/skills/open-in-chrome/scripts/open-page.sh:*)
 
 # open-in-chrome
 
-One command does the job. Run it from the session's working folder, and add the page only when the user named one:
+One command does the job. Run it from the session's working folder, and add the page when the user named one, or when the session has been working on one page (see "Limits"):
 
 ```bash
 ~/.claude/skills/open-in-chrome/scripts/open-page.sh [page]
@@ -15,7 +15,7 @@ One command does the job. Run it from the session's working folder, and add the 
 
 With no page it opens the project's `index.html`. It looks in Netlify's publish folder first (from `netlify.toml`), then the project folder, then the usual site folders (`public`, `dist`, `build`, `_site`, `site`, `docs`, `www`, `out`, `src`), then up to three levels down.
 
-A page can be a name or a path, with or without `.html`: `now`, `writings/some-article`, `prototypes/demo.html`. A path is tried from the shell's folder, the project folder and the site folder. A name that is not an exact path is searched for in the site folder.
+A page can be a name or a path, with or without `.html`: `now`, `writings/some-article`, `prototypes/demo.html`. A path is tried from the shell's folder, the project folder and the site folder. A name that is not an exact path is searched for in the site folder. A full path to a file opens wherever the file is, with no `-C`, so a page outside the project (one in a draft worktree, say) can be given by its path (checked 2026-12-09 with `--dry-run`).
 
 Two options go before the page. `-C "<folder>"` looks in that folder when the shell is not in the project. `--dry-run` prints what would open and opens nothing.
 
@@ -33,7 +33,7 @@ In a worktree session the script opens the worktree's files, which is right: tha
 
 ## Limits
 
-- Open what was asked for. No page named means the home page, even if the session has been editing another page. "The page we're working on" in the user's words is a named page: pass its path.
+- Open what was asked for. No page named means the home page, with one exception (added 2026-12-09): when the session's work has been on one page, such as an article being drafted or a page being built or fixed, open that page by passing its path. On 2026-12-05 the user ran the skill with no page while the session was finishing an essay, the home page opened, and the user's reply was "No, open the article." When the session has worked on several pages, or on none, open the home page. "The page we're working on" in the user's words is a named page: pass its path.
 - A page given as an exact path opens even in a `NEEDS_SERVER` project, so the user can still open one static file there.
 - Opening is the whole job. Do not screenshot the page, read it, or check it afterwards; the point is for the user to look at it.
 - Each run opens a new tab. The script does not look for a tab that is already open.
@@ -56,7 +56,7 @@ Otherwise, add a dated entry of one to three lines at the top of the log, naming
 - `NONE` in a project that does have a page to open, and where that page was.
 - `NEEDS_SERVER` in a project that works fine as local files, or the reverse: `OPENED` on a page that came up blank or unstyled because the project needs a server and the script did not recognize its config file.
 - A page that opened but looked broken as a local file: root-absolute paths (`/assets/...`), a `fetch` that a `file://` page cannot make, an endpoint that only exists when deployed.
-- The wrong file opened: a stale build folder, a prototype, the main repo's copy when the session was in a worktree, or the reverse.
+- The wrong file opened: a stale build folder, a prototype, the main repo's copy when the session was in a worktree, or the reverse; the home page when the user meant the page in progress, or the reverse.
 - A page name the user typed that did not resolve, or matched several pages, and what was meant.
 - A request for something the skill does not do: reusing an open tab, starting the dev server and opening `localhost`, another browser.
 - Chrome did not come forward, or opened in an unexpected window or profile.
