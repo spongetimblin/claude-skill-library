@@ -39,7 +39,7 @@ Before you start, read the reports in `maintenance/` that cover your asset and t
 
 ## Limits
 
-- No build, dev server, test run or generator in a repo folder. Serve or build a copy from your scratch subfolder, and stop it by parent id.
+- No build, dev server, test run or generator in a repo folder. Serve or build a copy from your scratch subfolder, and stop it by parent id. A copy is not built with a tool that keeps a cache under the home folder, such as `swift build`, and none of the user's scripts is run to see its usage (rules 21 and 22 of `RULES.md`).
 - No write to a local database (a Supabase or Postgres stack, a SQLite file); rule 20 in `RULES.md` has the one exception.
 - No install, no deploy, no git command that changes a repo (no fetch). Compare `git status --short` at start and end.
 - Network only as your prompt allows: plain GETs, one at a time with short pauses, nothing about the user or their household in any request. If a site blocks you, record "could not check" and do not try to get around it.

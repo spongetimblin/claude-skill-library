@@ -29,6 +29,9 @@ export async function open(url, opts = {}) {
   const proc = spawn(CHROME, [
     "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
     "--autoplay-policy=no-user-gesture-required", "--mute-audio", "--use-mock-keychain",
+    // close() ends Chrome with SIGKILL, so Chrome never removes its code-sign clone: each launch
+    // would otherwise leave one in /var/folders/.../X/com.google.Chrome.code_sign_clone.
+    "--disable-features=MacAppCodeSignClone",
     "--remote-debugging-port=0", `--user-data-dir=${profile}`,
     `--window-size=${width},${height}`, "about:blank",
   ], { stdio: "ignore" });

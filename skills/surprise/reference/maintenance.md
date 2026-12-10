@@ -47,6 +47,7 @@ Work in steps 3 to 7 is handed out through a queue, so that one agent does sever
 - A planner agent (the mid-size model, read-only apart from the files it writes) reads this file and the maintenance ledger and writes `_briefs/maint-batches.md`: one line per batch with an id (`M01`, `M02` and so on), the step, the assets by full path, whether each changed since its last check, and `may edit` or `read-only`. It also writes `_briefs/maintenance.md`, the run's own notes: the date, the steps skipped, the deadline, and where reports and findings go.
 - Each worker is started as an EDIT worker or a READ-ONLY worker, with a prompt of a few lines: which kind it is, the files to read once (`RULES.md`, `MAINTENANCE.md`, `_briefs/read-only-review.md`, `_briefs/maintenance.md`, `_briefs/maint-batches.md`), and the batch ids it may claim, in order. At most four EDIT workers run at a time; READ-ONLY workers are started at the pace the line needs.
 - Start the planner for the next round when about ten batches are left unclaimed, not when the queue is empty. On the first run with the queue, rounds planned only once the queue was empty took about 12 minutes each to be ready, and the pace ran thin for a few minutes every time.
+- Size each batch for about 20 to 30 minutes of work, in the late rounds too, including any round the main thread writes itself once the planners have run out of ranked work. A batch that is done in 5 to 10 minutes costs little, so the same number of workers spends less: on one run two to four workers on short batches moved the weekly limit about 2 to 4 points an hour from 2:30am, and the run handed off at 93%.
 
 **Each worker, in a loop:**
 
@@ -100,6 +101,7 @@ If it is unclear whether a fix is safe, it is not. Report it.
 - start, create, enable, disable, update or delete a scheduled task, or invoke a skill to test it. Many of them send email or write to the user's accounts;
 - run a project's session-start steps (pull, install, dev server) or its main action;
 - run a build or check that leaves anything behind. Compare `git status --short` before and after; if it differs, say so in the report;
+- run one of the user's scripts to see its usage, run a backup tool such as `tmutil`, or build with a tool that keeps a cache under the home folder, such as `swift build`, even on a copy (rules 21 and 22 of `RULES.md`);
 - anything in "Rules for the whole run" in `SKILL.md` that maintenance is not excepted from: no deleting, no sending, no off-limits paths, no secrets printed, no visible browser or computer-use, nothing that can raise a permission prompt.
 
 ## What to check
