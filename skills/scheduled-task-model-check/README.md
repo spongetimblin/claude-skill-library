@@ -4,9 +4,9 @@ A Claude Code skill for the Claude desktop app. A scheduled task keeps the model
 
 ## What it can and can't do on its own
 
-- The app does not let an unattended scheduled run change a scheduled task. So the weekly run only reports: it emails you the list, and you open that run and reply "update them", or type `/scheduled-task-model-check` in a session. Either way the app asks you to approve the change.
+- The app does not let an unattended scheduled run change a scheduled task. So the monthly run only reports: it emails you the list, and you open that run and reply "update them", or type `/scheduled-task-model-check` in a session. Either way the app asks you to approve the change.
 - Cloud routines are reported, never changed. You change those on their pages at claude.ai.
-- The tools reach only the account they run in. If you use more than one Claude account in separate apps, each one needs its own copy of the weekly task.
+- The tools reach only the account they run in. If you use more than one Claude account in separate apps, each one needs its own copy of the monthly task.
 
 ## What leaves your computer
 
@@ -18,17 +18,17 @@ A Claude Code skill for the Claude desktop app. A scheduled task keeps the model
 
 1. Copy the `scheduled-task-model-check` folder to `~/.claude/skills/scheduled-task-model-check/`.
 2. Open `SKILL.md` and fill in the "Setup" table: your email address, where the change log goes, and any tasks or routines to leave alone.
-3. Create the weekly task. In a Claude Code session in the desktop app, say:
+3. Create the monthly task. In a Claude Code session in the desktop app, say:
 
    ```
-   Create a scheduled task with the id scheduled-task-model-check that runs every Monday at 9:30am. Its prompt: "Read the scheduled-task-model-check skill's SKILL.md in ~/.claude/skills in full and follow it exactly, as an unattended scheduled run."
+   Create a scheduled task with the id scheduled-task-model-check that runs on the 1st of each month at 9:30am. Its prompt: "Read the scheduled-task-model-check skill's SKILL.md in ~/.claude/skills in full and follow it exactly, as an unattended scheduled run."
    ```
 
    Any current model can run it; the check is a handful of tool calls. If you give the task another id, put that id in the Setup table.
 
 ## Run it
 
-Type `/scheduled-task-model-check` to check and update right away. The weekly task emails you only when a task or routine that is turned on is behind; most weeks it sends nothing.
+Type `/scheduled-task-model-check` to check and update right away. The monthly task emails you only when a task or routine that is turned on is behind; most months it sends nothing.
 
 A newer version of a model can cost more per run or behave a little differently. Each update is written to the change log, and the email says how to set a task back.
 
@@ -42,4 +42,4 @@ It was written against the Claude desktop app as it behaved in December 2026. It
 |---|---|
 | `SKILL.md` | The skill: setup, rules, steps and the email it sends. |
 
-No warranty. It is new as of December 2026; its author has it scheduled weekly.
+No warranty. It is new as of December 2026; its author has it scheduled monthly.

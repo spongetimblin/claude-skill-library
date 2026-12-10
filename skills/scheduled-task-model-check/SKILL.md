@@ -5,7 +5,7 @@ description: >-
   newest version of the model family each already uses (a task on Sonnet 5 moves to Sonnet 5.5),
   and update the tasks that are behind. Trigger on /scheduled-task-model-check, and when the user
   asks whether their scheduled tasks are on the latest models, asks to update or bump their
-  tasks' models, or says a task is still on an old model. Also the steps a weekly scheduled task
+  tasks' models, or says a task is still on an old model. Also the steps a monthly scheduled task
   follows; a scheduled run emails the user what is behind and updates only after they reply in
   the run. Never changes a task's model family, never sets a model on a task that has none, and
   only reports cloud routines. Not for choosing which model a task should use, and not for
@@ -22,7 +22,7 @@ Fill these in before the first run.
 
 | Setting | Value |
 |---|---|
-| Weekly task's id | `scheduled-task-model-check` (the id of the scheduled task that runs this skill each week; see the README) |
+| Monthly task's id | `scheduled-task-model-check` (the id of the scheduled task that runs this skill each month; see the README) |
 | App name, for the email | the Claude desktop app |
 | Email address | `you@example.com` (change this) |
 | Change log | `~/Documents/scheduled-task-model-check/change-log.md` (change this) |
@@ -31,13 +31,13 @@ Fill these in before the first run.
 ## Who runs it
 
 - **The user, in a session**, by typing `/scheduled-task-model-check` or asking in words. They are there, so the app can ask them to approve a change. If they asked a question ("are my tasks on the latest models?"), report what is behind and ask whether to update. If they typed the command or asked for the update, update. Tell them the result in the session and send no email.
-- **The weekly scheduled task** named in Setup, whose prompt tells Claude to read this file and follow it as an unattended scheduled run.
+- **The monthly scheduled task** named in Setup, whose prompt tells Claude to read this file and follow it as an unattended scheduled run.
 
 ## Two modes
 
 The app does not let an unattended scheduled run change a scheduled task. In December 2026 `update_scheduled_task` answered a run: `needs a person's approval, and nobody has opened this scheduled run. Carry on without it.` So a run works in one of two modes, decided in step 2:
 
-- **Report mode:** nobody has opened the run, so it changes nothing. It emails the user the list of what is behind, and they reply in the run to have the tasks updated. This is what a weekly run normally does.
+- **Report mode:** nobody has opened the run, so it changes nothing. It emails the user the list of what is behind, and they reply in the run to have the tasks updated. This is what a monthly run normally does.
 - **Update mode:** the app allows the change, because the user is in the session, has opened the run and replied, or the app let the call through. The run updates the tasks itself.
 
 Never try to get a change through any other way when the app refuses one.
@@ -62,7 +62,7 @@ Load the tools with ToolSearch if they are deferred (`select:mcp__scheduled-task
 
 ### 2. Ask the app for its model menu, which also decides the mode
 
-Call `update_scheduled_task` once with the weekly task's `taskId` (any task's id, if there is no weekly task yet) and `model: "model-menu-probe"`. That id does not exist, so nothing can be saved. Read the answer:
+Call `update_scheduled_task` once with the monthly task's `taskId` (any task's id, if there is no monthly task yet) and `model: "model-menu-probe"`. That id does not exist, so nothing can be saved. Read the answer:
 
 - **It lists the menu's model ids.** In December 2026, in a session the user was in, it read: `Nothing was saved: the model menu has no "model-menu-probe". Call again with one of: "claude-opus-5-5", "claude-sonnet-5-5", ...`. This is update mode. That list is the source for the newest version of each family.
 - **It says the call needs a person's approval.** This is report mode. Do not call `update_scheduled_task` again in this run unless the user replies in it. The source for the newest versions is Anthropic's models page: run `curl -sL -m 30 https://platform.claude.com/docs/en/models/overview.md | grep -oE 'claude-[a-z]+(-[0-9]+)+' | sort -u`. If that prints no ids, use the model ids your own system prompt names as the most recent models, and say in the email and the run summary that the page could not be read. If neither gives any ids, send the alert in step 6 and stop.
@@ -82,7 +82,7 @@ An id with any other shape (a suffix in brackets, an extra word), or one whose f
 
 ### 4. Local tasks that are behind
 
-**Update mode.** For each task from step 1 that is behind, turned on or paused: call `update_scheduled_task` with its `taskId` and the newest id of its family. The weekly task itself is included. After the last update, call `list_scheduled_tasks` again and confirm each task shows its new model. If the app refuses an update because it needs a person's approval, stop updating and treat the rest of the run as report mode.
+**Update mode.** For each task from step 1 that is behind, turned on or paused: call `update_scheduled_task` with its `taskId` and the newest id of its family. The monthly task itself is included. After the last update, call `list_scheduled_tasks` again and confirm each task shows its new model. If the app refuses an update because it needs a person's approval, stop updating and treat the rest of the run as report mode.
 
 **Report mode.** Change nothing. List the tasks that are behind, turned on and paused separately.
 
@@ -131,7 +131,7 @@ Could not be checked or updated:
 
 No model set, so these run on the app's default: <titles of tasks and routines that are turned on>
 
-To update the tasks: in <app name from Setup>, open Scheduled, open "<the weekly task's title>", open its newest run, and reply "update them". Approve the change when the app asks. A scheduled run can't change a task's model until you open it.
+To update the tasks: in <app name from Setup>, open Scheduled, open "<the monthly task's title>", open its newest run, and reply "update them". Approve the change when the app asks. A scheduled run can't change a task's model until you open it.
 
 To undo an update, open the task's page in the app, click Edit, and pick the earlier model. To have a task or routine skipped from now on, add it to the "Leave alone" setting in this skill's SKILL.md.
 ```
