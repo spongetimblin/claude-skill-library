@@ -81,6 +81,7 @@ Needs a local Whisper install (see the README). On Apple Silicon, `mlx-whisper` 
    ```bash
    yt-dlp -q -f "bestaudio[ext=m4a]/bestaudio/worst" -x --audio-format m4a -o "<scratch folder>/audio.%(ext)s" "<link>"
    ```
+   If it warns "n challenge solving failed" or "Confirm you are on the latest version", or the download crawls, yt-dlp is out of date for YouTube: update it once (`brew upgrade yt-dlp`, or `python3 -m pip install -U yt-dlp`) and repeat.
 3. Transcribe to SRT. Over about 10 minutes of audio, run it in the background. Use whichever is installed:
    ```bash
    mlx_whisper "<scratch folder>/audio.m4a" --model mlx-community/whisper-large-v3-turbo -f srt -o "<scratch folder>/whisper"

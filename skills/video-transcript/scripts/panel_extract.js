@@ -23,7 +23,10 @@ const lines = [];
 for (const s of segs) {
   const t = s.querySelector('.ytwTranscriptSegmentViewModelTimestamp, .segment-timestamp')?.innerText.trim() || '';
   let x = s.innerText.trim().replace(t, '').trim().replace(/\s*\n\s*/g, ' ');
-  x = x.replace(/^(\d+ hours?,? ?)?(\d+ minutes?,? ?)?(\d+ seconds?)?\s*/, '');
+  // The panel's spoken time label repeats the timestamp; speech such as "20 minutes later" does not.
+  const lab = x.match(/^(?:(\d+) hours?,? ?)?(?:(\d+) minutes?,? ?)?(?:(\d+) seconds?)?\s*/);
+  const at = t.split(':').reduce((a, n) => a * 60 + Number(n), 0);
+  if (lab[0].trim() && (lab[1] || 0) * 3600 + (lab[2] || 0) * 60 + Number(lab[3] || 0) === at) x = x.slice(lab[0].length);
   if (t) lines.push('[' + t + '] ' + x);
 }
 if (!lines.length) {

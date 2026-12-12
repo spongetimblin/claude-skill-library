@@ -110,7 +110,9 @@ def pick_track(meta, lang, translate):
         n = (tracks.get(key) or [{}])[0].get("name") or key
         return re.sub(r"\s*\(.*?\)\s*$", "", n)
 
-    for k in [lang] + sorted(k for k in manual if re.match(rf"{lang}[-_]", k)):
+    # Wistia names a track by three-letter code: "eng", not "en".
+    three = {"en": "eng"}.get(lang)
+    for k in [lang] + sorted(k for k in manual if re.match(rf"{lang}[-_]", k)) + ([three] if three else []):
         if k in manual:
             return k, False, f"captions uploaded by the creator ({name(manual, k)})"
     if f"{lang}-orig" in auto:
@@ -121,7 +123,8 @@ def pick_track(meta, lang, translate):
     if origs and translate and lang in auto:
         return lang, True, f"auto-generated captions machine-translated from {name(auto, origs[0][:-5])} into {name(auto, lang)}"
     if manual:
-        k = sorted(manual)[0]
+        own = meta.get("language") or (origs[0][:-5] if origs else None)  # the video's own language first
+        k = next((m for m in sorted(manual) if own and (m == own or m.startswith(own + "-"))), sorted(manual)[0])
         return k, False, f"captions uploaded by the creator ({name(manual, k)}; no {lang} track)"
     if origs:
         k = origs[0]
@@ -158,6 +161,13 @@ def units_from_json3(path):
         if not segs or ev.get("aAppend"):
             continue
         t0 = ev.get("tStartMs", 0)
+        if len(segs) == 1 and ev.get("dDurationMs"):  # a whole cue (creator captions): split it at sentence ends,
+            txt = segs[0].get("utf8", "").replace("\n", " ")  # timed by position, so lines can end there
+            cuts = [0] + [m.end() for m in re.finditer(r"[.?!][\"')\]]*\s+(?=\S)", txt)] + [len(txt)]
+            for a, b in zip(cuts, cuts[1:]):
+                if txt[a:b].strip():
+                    units.append(((t0 + ev["dDurationMs"] * a / len(txt)) / 1000, txt[a:b], None))
+            continue
         for s in segs:
             txt = s.get("utf8", "")
             if not txt.strip():
@@ -180,16 +190,21 @@ def units_from_cues(path):
     for line in raw.split("\n"):
         m = re.search(TS + r"\s*-->\s*" + TS, line)
         if m:
+            if cur is not None and cur[1] and re.fullmatch(r"\d+", cur[1][-1]):
+                cur[1].pop()  # the next cue's SRT number, in a file with no blank lines between cues
             cur = [_secs(*m.groups()[:4]), []]
             cues.append(cur)
         elif cur is not None and line.strip():
             cur[1].append(line.strip())
         elif not line.strip():
             cur = None
-    units, prev = [], ""
+    units, prev, roll = [], "", None
+    rolling = bool(re.search(r"<\d\d:\d\d:\d\d\.\d{3}><c>", raw))  # YouTube's auto-caption VTT, word-timed
     for start, lines in cues:
-        if lines and re.fullmatch(r"\d+", lines[-1]):
-            lines = lines[:-1]
+        bare = [re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.unescape(l))).strip() for l in lines]
+        if rolling and bare and bare[0] == roll:  # each cue repeats the last cue's line above its new one
+            lines = lines[1:]
+        roll = bare[-1] if bare else roll
         text = " ".join(lines)
         text = re.sub(r"<[^>]+>", "", html.unescape(text)).strip()
         text = re.sub(r"\s+", " ", text)
@@ -215,8 +230,12 @@ def units_from_panel(path):
         m = re.match(r"^\[(?:(\d+):)?(\d+):(\d{2})\]\s*(.*)$", line.strip())
         if m:
             h, mi, s, txt = m.groups()
-            txt = re.sub(r"^(\d+ hours?,? ?)?(\d+ minutes?,? ?)?(\d+ seconds?)?\s*", "", txt)
-            units.append((int(h or 0) * 3600 + int(mi) * 60 + int(s), txt, None))
+            at = int(h or 0) * 3600 + int(mi) * 60 + int(s)
+            lab = re.match(r"^(?:(\d+) hours?,? ?)?(?:(\d+) minutes?,? ?)?(?:(\d+) seconds?)?\s*", txt)
+            # the panel's spoken time label repeats the timestamp; speech such as "20 minutes later" does not
+            if lab.group(0).strip() and sum(int(v or 0) * k for v, k in zip(lab.groups(), (3600, 60, 1))) == at:
+                txt = txt[lab.end():]
+            units.append((at, txt, None))
     return units
 
 
@@ -442,7 +461,12 @@ def main():
     url = args.url
     if args.playlist or is_playlist_only(url):
         pl = get_meta(url, args.referer, playlist=True)
-        entries = [e for e in (pl.get("entries") or []) if e]
+        entries = []
+        for e in pl.get("entries") or []:  # a channel's home page lists its tabs (Videos, Live, Shorts) as playlists
+            if e and e.get("_type") == "playlist":
+                entries += [x for x in (e.get("entries") or []) if x]
+            elif e:
+                entries.append(e)
         if not args.playlist:
             result("playlist", 4, title=pl.get("title"), count=len(entries),
                    videos=[{"n": i + 1, "title": e.get("title"), "url": e.get("url")} for i, e in enumerate(entries[:50])])

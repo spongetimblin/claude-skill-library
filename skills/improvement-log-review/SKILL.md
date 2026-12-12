@@ -110,6 +110,8 @@ Use the status words the log's header defines. Where it defines none, use these,
 - `STATUS: DECLINED 2026-10-01` and the reason.
 - `STATUS: DEFERRED 2026-10-01` and what would settle it.
 
+If the header defines no statuses, also add this paragraph at the end of the header, above the new-entries marker if there is one, so a later synthesis does not propose a closed item again: "**Statuses.** `AWAITING REVIEW`: open, waiting on the user. `APPLIED`: made as proposed. `RESOLVED`: settled another way, or no longer needed. `DECLINED`: the user said no. `DEFERRED`: parked until what the entry names happens. Anything but `AWAITING REVIEW` is closed and is not proposed again; new evidence goes in a new entry."
+
 Change the `STATUS: AWAITING REVIEW` tag in place and add the sentence after it. Do not delete an entry or reword its reasoning; the entry is the record. If the log keeps a separate list of open items, bring it up to date as well.
 
 Then add one review entry where the header says new entries go, at the heading level the log's other entries use, with one line per item: the decision, and what changed or why not. The heading depends on how the log triggers its synthesis:
