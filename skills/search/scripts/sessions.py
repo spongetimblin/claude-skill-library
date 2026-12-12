@@ -448,7 +448,9 @@ def resolve(query, topics):
             return key, None
     w = q.lower()
     exact = [k for k, t in topics.items() if w == t["label"].lower() or w in t["words"]]
-    loose = [k for k, t in topics.items() if w in t["label"].lower()]
+    # Whole words of the label, or their plural: "car" is not "Career and recruiting", "email" is "Emails".
+    whole = re.compile(r"(?<!\w)" + re.escape(w) + r"s?(?!\w)")
+    loose = [k for k, t in topics.items() if whole.search(t["label"].lower())]
     hits = exact or loose
     if len(hits) == 1:
         return hits[0], None

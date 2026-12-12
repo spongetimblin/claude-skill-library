@@ -45,6 +45,7 @@ a process argument (a curl command line shows it in the process list).
 import http.client
 import json
 import os
+import re
 import socket
 import sys
 import time
@@ -66,6 +67,13 @@ RETRY_SAFE = {
 }
 # Everything else (append_rows, add_row, doc_replace_text,
 # doc_insert_paragraph_after, doc_delete_paragraph) could apply twice.
+
+# The web app refuses a value that starts with "=" unless allow_formulas is true.
+# Sheets can also read these as formulas: spaces or a full-width sign before the
+# "=", and +, - or @ right before a function call. They are refused here, before
+# anything is sent, so the deployed Code.gs stays as it is (added 2026-12-12).
+# "-12.50", "- a note (like this)" and "@handle" pass.
+FORMULA_LIKE = re.compile(r"\s+=|\s*\uFF1D|\s*[+\-@\uFF0B\uFF0D\uFF20][A-Za-z_][A-Za-z0-9_.]*\(")
 
 POST_TIMEOUT = 60    # seconds to wait for the web app to run the op
 # Seconds to wait for the reply. A healthy one takes under 1; a failing one
@@ -93,6 +101,29 @@ class ReplyLost(Exception):
 
 class ConfigError(Exception):
     pass
+
+
+def _strings(v):
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, dict):
+        for x in v.values():
+            yield from _strings(x)
+    elif isinstance(v, (list, tuple)):
+        for x in v:
+            yield from _strings(x)
+
+
+def _check_formulas(params):
+    """Raises ApiError when a cell value would slip past the web app's formula guard."""
+    if params.get("allow_formulas"):
+        return
+    for key in ("value", "values", "rows"):
+        for s in _strings(params.get(key)):
+            if FORMULA_LIKE.match(s):
+                raise ApiError("a value starts like a formula (%r) and Sheets may run it as one. "
+                               "Nothing was sent. Pass allow_formulas: true if it is meant as a formula, "
+                               "or reword it." % s[:40])
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -166,6 +197,7 @@ def call(op, attempts=ATTEMPTS, post_timeout=POST_TIMEOUT, reply_timeout=None,
     After a resent write, old_value / old_values in the result can already be
     the new value; the audit spreadsheet keeps the original.
     """
+    _check_formulas(params)
     url = os.environ.get(URL_VAR)
     token = os.environ.get(TOKEN_VAR)
     if not url or not token:

@@ -30,7 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 PROJECTS = Path.home() / ".claude" / "projects"
-SKIP_TAGS = re.compile(r"<(system-reminder|task-notification|ci-monitor-event)\b.*?</\1>", re.S)
+SKIP_TAGS = re.compile(r"<(system-reminder|task-notification|ci-monitor-event|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr)\b.*?</\1>", re.S)
 PRINT_LIMIT = 20000   # above this, a tool's display cuts the output, so save it to a file
 LIST_CHARS = 120      # longest line kept per user message in the short list
 

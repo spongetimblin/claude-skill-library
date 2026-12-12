@@ -33,7 +33,7 @@ In a worktree session the script opens the worktree's files, which is right: tha
 
 ## Limits
 
-- Open what was asked for. No page named means the home page, with one exception (added 2026-12-09): when the session's work has been on one page, such as an article being drafted or a page being built or fixed, open that page by passing its path. On 2026-12-05 the user ran the skill with no page while the session was finishing an essay, the home page opened, and the user's reply was "No, open the article." When the session has worked on several pages, or on none, open the home page. "The page we're working on" in the user's words is a named page: pass its path.
+- Open what was asked for. No page named means the home page, with one exception (added 2026-12-09): when the session's work has been on one page, such as an article being drafted or a page being built or fixed, open that page by passing its path. On 2026-12-05 the user ran the skill with no page while the session was finishing an essay, the home page opened, and the user's reply was "No, open the article." When the session has worked on several pages, or on none, open the home page. "The page we're working on" in the user's words is a named page: pass its path. This holds for a page that is an HTML file; in a project that needs its server, such as a Hugo post written in Markdown, run with no page and report `NEEDS_SERVER`.
 - A page given as an exact path opens even in a `NEEDS_SERVER` project, so the user can still open one static file there.
 - Opening is the whole job. Do not screenshot the page, read it, or check it afterwards; the point is for the user to look at it.
 - Each run opens a new tab. The script does not look for a tab that is already open.

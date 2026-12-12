@@ -29,6 +29,7 @@ Arguments: `$ARGUMENTS` (a path and/or the word `commit`).
 **3. Verify every checkable claim mechanically** — with `ls`, `find`, `grep`, not by eye. What counts as a claim depends on the file, but typically:
    - Every cited path resolves to a real file or directory. (Backticked *naming templates* like `YYYY.MM.DD_<name>.md` are not paths — don't flag them.)
    - Every referenced command, script, or make/npm target actually exists where the file says.
+   - Check paths the way the shell sees them: expand `~` outside the quotes (`ls ~/"Folder name/..."`), and in a Google Drive folder leave Drive's hidden `Icon` files out of any count (`ls | grep -v '^Icon'`). A path or count that fails only for one of these reasons is not drift.
    - Directory structures and folder listings match reality — nothing missing, nothing phantom.
    - Tooling claims hold: gitignore contents, CI/hooks, config files, ports, env var names, scheduled jobs.
    - Embedded counts and "current state" statements are still true. **Prefer replacing volatile counts with pointers** to where the live number can be found, so they can't silently go stale.
