@@ -1,0 +1,4 @@
+# Rule files outside ~/.claude/skills and ~/.claude/scheduled-tasks that carry a
+# Reflect & Improve loop. One full path per line. check_loops.py reads each one.
+# Add a line when you add a loop to a project's own skill, or to an instructions
+# file that a scheduled task hands off to.

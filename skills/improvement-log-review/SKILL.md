@@ -6,12 +6,12 @@ description: >-
   status, and report. Trigger on /improvement-log-review, alone or with "skills", "tasks" or
   names, and when the user asks to review, process, work through or clear the improvement logs
   or their backlog, or says "review the <name> improvement log". Not for adding the loop to a
-  skill (use the prompt in reflect-and-improve-prompt.md for that).
+  skill (the reflect-and-improve skill does that).
 ---
 
 # improvement-log-review
 
-Works through the improvement log of every skill and scheduled task that has one, and clears its backlog. The logs come from the "Reflect & Improve" loop: each skill writes friction notes and proposals to its own log but never edits itself. This skill is the human-in-the-loop half: it reads the proposals, decides them, applies the ones that hold up, and records every decision. The prompt that adds the loop to a skill is `reflect-and-improve-prompt.md` in this folder.
+Works through the improvement log of every skill and scheduled task that has one, and clears its backlog. The logs come from the "Reflect & Improve" loop: each skill writes friction notes and proposals to its own log but never edits itself. This skill is the human-in-the-loop half: it reads the proposals, decides them, applies the ones that hold up, and records every decision. The skill that adds the loop to a skill, and holds the loop's rules, is `reflect-and-improve` in the same library.
 
 A log's backlog is every item tagged `STATUS: AWAITING REVIEW`, plus any proposal in a friction note that no synthesis or review has covered yet. The review is finished when no item in a reviewed log is still waiting, apart from the few that step 4 says to put to the user.
 
@@ -22,7 +22,7 @@ A log's backlog is every item tagged `STATUS: AWAITING REVIEW`, plus any proposa
 - Skills in `~/.claude/skills/` and scheduled tasks in `~/.claude/scheduled-tasks/`. Add any other place your skills live (a project's `.claude/skills/`, a repo of cloud routines) to step 1.
 - No argument means all of them. "skills" or "tasks" means that kind only. When the user names skills or tasks, review only those.
 - **A paused scheduled task is skipped,** and named in the report, unless the user names it.
-- A skill or task with no improvement log is skipped. Do not add the loop to it.
+- A skill or task with no improvement log is skipped. Do not add the loop to it; `/reflect-and-improve add` does that, on the user's word.
 
 ## 1. Find the logs
 
@@ -54,6 +54,8 @@ Take one skill or task at a time. Finish it completely, including the record in 
 - **The whole log.** Read a log over about 100 KB in parts. If it has a "Carried forward from archived entries" section, read that too: an idea declined there is not proposed or applied again.
 - **The file that holds the rules,** and every other file a proposal would change: `SKILL.md`, a task's instructions file, scripts, reference files, and the code of an app the skill drives.
 - **The user's CLAUDE.md files.** A rule in one outranks a proposal in a log.
+
+**The loop check.** If the `reflect-and-improve` skill is installed, run `python3 ~/.claude/skills/reflect-and-improve/scripts/check_loops.py <name>` for each skill or task under review (`--file <path>` for a rule file outside the two `~/.claude` folders). It lists any fixed rule of the loop that looks missing from the rule file and the log's header, and says when the log's newest note is old or a task has run since it. Both are leads. The rule file and the log are already open, so confirm each by reading, as the Check section of that skill's `SKILL.md` describes. A fixed rule that really is missing is a plain fix: add it the way step 4 of that section says, and name it in the report. A quiet log goes in the report with what you found; never retire or pause anything over it.
 
 ## 3. List the open items
 
@@ -125,7 +127,7 @@ Do not add new `AWAITING REVIEW` proposals of your own. If the review turned up 
 
 ## 7. Archive check
 
-Check each reviewed log's size with `wc -c`. If it is over about 100 KB, archive it now, following rule G of `reflect-and-improve-prompt.md` in this folder. Read the rule from that file rather than working from memory.
+Check each reviewed log's size with `wc -c`. If it is over about 100 KB, archive it now, following the archiving rule in the log's own header, or rule G of the Reflect & Improve spec (`spec.md` in the `reflect-and-improve` skill) when the header has none: move applied or otherwise resolved entries, plus friction notes a synthesis has already covered, into `improvement-log-archive-through-YYYY-MM.md` in the same folder, starting that file with a note that it is history only and naming the live log. Keep in the live log anything AWAITING REVIEW, DEFERRED or DECLINED, and the recent entries the next synthesis reads. Copy a declined or still-open paragraph from an archived entry, word for word, into a "Carried forward from archived entries" section at the top of the live log.
 
 When the log shares its folder with another log, name the archive after the log (`<log file name without .md>-archive-through-YYYY-MM.md`). If the archive already exists, add to it; never replace it. Write the archive and read it back before removing anything from the live log.
 
@@ -138,6 +140,7 @@ Lead the report with the result:
 - One line per skill or task: how many items were applied, already done, declined and deferred, and how many are waiting on the user.
 - Each decision the user might reverse, in one line.
 - Each notice the step 1 scan removed, one line each (task and file).
+- Each fixed rule the loop check added to a loop, and each quiet log, one line each.
 - Changes made outside the skills and tasks folders, and any commit or push left for the user.
 - Anything that could not be tested.
 - The questions for the user, if any, as step 4 describes.
