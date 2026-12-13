@@ -1,0 +1,6 @@
+# Loops that leave a fixed rule out on purpose. check_loops.py lists these as
+# left out on purpose and does not raise them. One line per loop:
+#   name: rule, rule  # why
+# The rule names are the ones the script prints (suggest-only, last-step,
+# runs-when-failed, note-every-run, no-friction-entry, review-tag, closed-items,
+# header-entry-order, header-archiving, log-found).

@@ -9,7 +9,9 @@ script looks for.
 
 It reads the rule file of every skill in ~/.claude/skills and every task in
 ~/.claude/scheduled-tasks, plus each path listed in extra-rule-files.txt next
-to SKILL.md. For each one it finds the loop's text (a "Reflect & improve"
+to SKILL.md. A loop that leaves a rule out on purpose can be listed in
+known-exceptions.txt (name: rule, rule  # why), and that rule is then listed as
+left out on purpose, not raised. For each one it finds the loop's text (a "Reflect & improve"
 heading, or a numbered step that starts with those words in bold) and the
 header of the loop's log, and looks for each rule in either place.
 
@@ -43,6 +45,7 @@ HOME = os.path.expanduser("~")
 HERE = os.path.dirname(os.path.abspath(__file__))
 SKILL_DIR = os.path.dirname(HERE)
 EXTRA = os.path.join(SKILL_DIR, "extra-rule-files.txt")
+EXCEPTIONS = os.path.join(SKILL_DIR, "known-exceptions.txt")
 
 # Skills about the loop itself. They describe logs at length and keep none.
 NOT_LOOPS = {"reflect-and-improve", "improvement-log-review"}
@@ -235,10 +238,12 @@ def log_header(path):
     """The log's text above its first entry."""
     text = read(path) or ""
     text = text[:20000]
-    m = re.search(r"<!--\s*New entries[^\n]*-->", text)
+    m = re.search(r"<!--[^\n]*new entries[^\n]*-->", text, re.I)
     if m:
         return text[:m.end()]
-    m = re.search(r"(?m)^#{2,3}\s+.*20\d\d", text)
+    # No marker: the header ends at the first entry, which is a dated heading or a line
+    # that starts with a date ("**2026-12-09, review**", "- 2026-12-09: ...").
+    m = re.search(r"(?m)^(#{2,4}\s+.*20\d\d|\s*(?:[-*]\s+)?\**20\d\d-\d\d-\d\d)", text)
     return text[:m.start()] if m else text[:6000]
 
 
@@ -291,6 +296,21 @@ def quiet_reason(kind, name, notes, newest, tasks, age_days=None):
     return f"newest note {newest}, {age} days ago" if age > QUIET_DAYS else None
 
 
+def known_exceptions():
+    """{name: {rule: reason}} from known-exceptions.txt: loops that leave a rule out on purpose."""
+    out = {}
+    for line in (read(EXCEPTIONS) or "").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or ":" not in line:
+            continue
+        body, _, reason = line.partition("#")
+        name, _, rules = body.partition(":")
+        for rule in rules.split(","):
+            if rule.strip():
+                out.setdefault(name.strip(), {})[rule.strip()] = reason.strip()
+    return out
+
+
 def rule_files():
     out = []
     for kind, pattern in (("skill", "skills/*/SKILL.md"), ("task", "scheduled-tasks/*/SKILL.md")):
@@ -334,6 +354,11 @@ def check(kind, name, path, tasks=None):
             missing.append(rule)
     if not log:
         missing.append("log-found")
+    allowed = known_exceptions().get(name, {})
+    on_purpose = {m: allowed[m] for m in missing if m in allowed}
+    if "log-found" in on_purpose:           # the log is somewhere the script cannot read, so its header is not judged
+        on_purpose.update({m: allowed["log-found"] for m in missing if m.startswith("header-")})
+    missing = [m for m in missing if m not in on_purpose]
     notes, newest = log_activity(log) if log else (0, None)
     age_days = None
     if log:
@@ -344,6 +369,7 @@ def check(kind, name, path, tasks=None):
     return {"kind": kind, "name": name, "file": path, "state": "behind" if missing else "ok",
             "missing": missing, "unknown": unknown, "log": log, "loop_words": len(loop.split()),
             "notes": notes, "newest_note": newest.isoformat() if newest else None, "quiet": quiet,
+            "on_purpose": on_purpose,
             "_loop": loop, "_header": header}
 
 
@@ -393,6 +419,8 @@ def main():
             if r["state"] in ("ok", "behind"):
                 print(f"log: {r['log'] or 'not found on this Mac'}")
                 print(f"looks missing: {', '.join(r['missing']) or 'nothing'}")
+                if r.get("on_purpose"):
+                    print(f"left out on purpose: {', '.join(r['on_purpose'])}")
                 print(f"dated notes: {r['notes']}, newest {r['newest_note'] or 'none'}" + (f" (QUIET: {r['quiet']})" if r["quiet"] else ""))
                 print("\n----- loop text -----\n" + r["_loop"])
                 print("\n----- log header -----\n" + (r["_header"] or "(no log read)"))
@@ -441,6 +469,12 @@ def main():
         print("\nLOOP KEPT ELSEWHERE (not checked: the rules are in the file this line names)")
         for r in sorted(elsewhere, key=lambda r: (r["kind"], r["name"])):
             print(f"  {r['kind']:5} {r['name']}: {r['pointer'][:150]}")
+    purposeful = [r for r in ok + behind if r.get("on_purpose")]
+    if purposeful:
+        print("\nLEFT OUT ON PURPOSE (recorded in known-exceptions.txt, so not raised)")
+        for r in sorted(purposeful, key=lambda r: (r["kind"], r["name"])):
+            why = "; ".join(sorted(set(r["on_purpose"].values())))
+            print(f"  {r['kind']:5} {r['name']}: {', '.join(r['on_purpose'])}. {why}"[:230])
     if frozen:
         print("\nFROZEN COPIES (not checked: the log's header says the loop moved)")
         for r in sorted(frozen, key=lambda r: (r["kind"], r["name"])):

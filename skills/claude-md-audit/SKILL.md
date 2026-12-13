@@ -64,7 +64,7 @@ By default, leave changes uncommitted and say so. If `$ARGUMENTS` includes the w
 
 ## Reflect and improve (SUGGEST ONLY)
 
-Last step of every audit that got past Step 0. Do it after the audit and any commit, and before you send the report, so a heads-up can go in the report.
+Last step of every audit that got past Step 0. This step also runs when an audit fails or stops early after Step 0; those are the audits whose friction matters most. Do it after the audit and any commit, and before you send the report, so a heads-up can go in the report.
 
 **This skill never edits itself.** It does not change its own `SKILL.md`, its audit steps, its fixing rules or its report format. It writes suggestions to a log that the user reviews. They act on them by saying "review the claude-md-audit improvement log".
 

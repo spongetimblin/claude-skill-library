@@ -22,6 +22,7 @@ The Reflect & Improve loop lets a skill or scheduled task get better from its ow
 - `spec.md` (this folder): the rules, and the authority when anything here differs from it. Its rule F lists the storage and cadence choices that have worked.
 - `scripts/check_loops.py`: finds every loop, looks for each fixed rule, and reads each log for the date of its newest note. It reads and prints; it changes nothing.
 - `extra-rule-files.txt`: rule files outside `~/.claude/skills` and `~/.claude/scheduled-tasks` that carry a loop.
+- `known-exceptions.txt`: loops that leave a fixed rule out on purpose, with the reason. The script lists those rules as left out on purpose and does not raise them.
 
 ## Which mode
 
@@ -47,7 +48,7 @@ Adding a loop changes how a skill ends every run, so it happens only on the user
 1. **Run** `python3 ~/.claude/skills/reflect-and-improve/scripts/check_loops.py`, with names to check only those.
 2. **Confirm every lead by reading.** The script matches wording, and loops are worded differently on purpose, so "a rule looks missing" is a lead. Print each flagged loop with `--show <name>` and decide:
    - *There, in other words.* Not behind, as long as the words name the case the rule is about: "Last step of every run, no exceptions" does not say what happens when a run fails, so report that one as implied, not stated. When the rule is plainly there, widen its pattern in `RULES` so the next check does not raise it, and say you did.
-   - *Left out on purpose.* Some skills have a reason, such as an audit that logs only once it gets past its first step. Not behind; name it in the report. A loop set on purpose to another autonomy level or cadence (the spec's parameters) belongs here too.
+   - *Left out on purpose.* Some skills have a reason, such as an audit that logs only once it gets past its first step. Not behind; name it in the report, and add a line for it to `known-exceptions.txt` (name, rule, why) so the next check does not raise it. A loop set on purpose to another autonomy level or cadence (the spec's parameters) belongs here too.
    - *Missing.* Behind.
    - *`log-found`.* The script could not find the log from what the rule file says. Find it yourself and name the path. A loop that keeps its log inside its own rule file is behind: rule A asks for a separate file.
 

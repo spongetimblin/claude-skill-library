@@ -34,5 +34,6 @@ It matches wording, and loops are worded differently on purpose, so what it prin
 | `spec.md` | The loop's rules. Readable on its own, and it also works pasted into a conversation where you are building a skill. |
 | `scripts/check_loops.py` | Finds the loops and looks for each fixed rule. Reads and prints only. |
 | `extra-rule-files.txt` | Rule files outside the two `~/.claude` folders that the check should read. |
+| `known-exceptions.txt` | Loops that leave a rule out on purpose, so the check stops raising them. |
 
 No warranty. Its author uses it across all of their own skills and scheduled tasks.

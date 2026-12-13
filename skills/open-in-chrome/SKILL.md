@@ -40,7 +40,7 @@ In a worktree session the script opens the worktree's files, which is right: tha
 
 ## Reflect and improve (SUGGEST ONLY)
 
-Last step of a run, after the reply.
+Last step of a run, after the reply. This step also runs when a run fails or stops early; those are the runs whose friction matters most.
 
 **This skill never edits itself.** It does not change its own `SKILL.md`, `scripts/open-page.sh`, the folder list, or the list of generator config files. It writes suggestions to a log that the user reviews. To act on them, the user says "review the open-in-chrome improvement log".
 
