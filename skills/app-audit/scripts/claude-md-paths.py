@@ -8,7 +8,9 @@ span, with anything up to a "=" dropped (`FOO=/x cmd a/b.py` gives /x, cmd
 and a/b.py). A token counts as a path when it holds a "/" or ends in a code or doc
 extension. It is found when it exists under the repo root or one of the
 extra base dirs, or when a tracked file ends with it; a path starting with ~
-is checked under the home folder. Routes (/friends),
+is checked under the home folder. A whole span that starts with ~/ or / and
+holds a space (a path under "My Drive") counts as found when it exists as
+written; otherwise it is split like any other span. Routes (/friends),
 URL schemes and naming templates show up as "missing" and need a look by hand.
 """
 import os, re, subprocess, sys
@@ -16,7 +18,12 @@ import os, re, subprocess, sys
 root = os.path.abspath(sys.argv[1])
 bases = [""] + [b.rstrip("/") + "/" for b in sys.argv[2:]]
 text = open(os.path.join(root, "CLAUDE.md")).read()
-tokens = set(w.rsplit("=", 1)[-1] for span in re.findall(r"`([^`\n]+)`", text) for w in span.split())
+spans = re.findall(r"`([^`\n]+)`", text)
+# A span that is one existing path with spaces in it (a synced drive folder, say) counts as found, so its
+# words are not reported one by one. A spaced span that does not exist is split as before.
+whole = {s for s in spans if " " in s.strip() and s.strip().startswith(("~/", "/"))
+         and os.path.exists(os.path.expanduser(s.strip().rstrip(".,;:)")))}
+tokens = set(w.rsplit("=", 1)[-1] for span in spans if span not in whole for w in span.split())
 ext = r"\.(ts|tsx|mjs|js|sql|md|sh|json|swift|toml|py|kt|xml|plist|gradle|css|yml|yaml)$"
 cands = sorted(t for t in tokens if "/" in t or re.search(ext, t))
 tracked = subprocess.run(["git", "-C", root, "ls-files"], capture_output=True, text=True).stdout.split("\n")

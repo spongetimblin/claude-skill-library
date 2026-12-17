@@ -287,6 +287,8 @@ def quiet_reason(kind, name, notes, newest, tasks, age_days=None):
         enabled, ran = tasks.get(name, (False, None))
         if not enabled:
             return None   # a paused task writes nothing, and that is expected
+        if ran and newest is None and age_days is not None and (today - ran).days >= age_days:
+            return None   # its last run came before the log existed, as just after /reflect-and-improve add
         if ran and (newest is None or (ran - newest).days > TASK_SLACK_DAYS):
             return f"the task ran {ran}, newest note {newest or 'none'}"
         return None
@@ -412,6 +414,26 @@ def main():
     for n in names:
         if not any(r["name"] == n for r in results):
             print(f"No skill, task or extra rule file named {n}.", file=sys.stderr)
+    # A task that hands its loop to a skill or an instructions file: judge that loop's log by the
+    # task's own runs, as for a task whose loop is in its own SKILL.md.
+    for t in [r for r in results if r["kind"] == "task" and r["state"] == "elsewhere"]:
+        enabled, ran = tasks.get(t["name"], (False, None))
+        text = read(t["file"]) or ""
+        named = lambda p: p in text or p.replace(HOME, "~", 1) in text
+        for r in results:
+            if (not enabled or not ran or r["state"] not in ("ok", "behind") or not r.get("log")
+                    or r["file"] == t["file"]):
+                continue
+            base = os.path.basename(r["file"])
+            if not (named(r["file"]) or (base != "SKILL.md" and named(os.path.dirname(r["file"])) and base in text)):
+                continue
+            newest = date.fromisoformat(r["newest_note"]) if r["newest_note"] else None
+            if newest is None:
+                st = os.stat(r["log"])
+                if ran <= date.fromtimestamp(getattr(st, "st_birthtime", st.st_mtime)):
+                    continue   # the task last ran before this log existed, as just after /reflect-and-improve add
+            if newest is None or (ran - newest).days > TASK_SLACK_DAYS:
+                r["quiet"] = f"task {t['name']} ran {ran}, newest note {newest or 'none'}"
 
     if show:
         for r in results:

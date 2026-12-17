@@ -208,9 +208,9 @@ def units_from_cues(path):
         text = " ".join(lines)
         text = re.sub(r"<[^>]+>", "", html.unescape(text)).strip()
         text = re.sub(r"\s+", " ", text)
-        if not text or text == prev:
+        if not text or (text == prev and not rolling):
             continue
-        new = text[len(prev):].strip() if prev and text.startswith(prev) else text
+        new = text[len(prev):].strip() if prev and text.startswith(prev) and not rolling else text
         prev = text
         if not new:
             continue

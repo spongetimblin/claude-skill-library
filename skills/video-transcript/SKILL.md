@@ -61,12 +61,13 @@ Needs a browser Claude can run JavaScript in: the Claude desktop app's built-in 
    python3 -I ~/.claude/skills/video-transcript/scripts/receive_post.py "<scratch folder>/panel-<video id>.txt"
    ```
 2. Open the plain watch link, `https://www.youtube.com/watch?v=<id>`, in the browser. If the video needs a sign-in, ask the user to sign in there and say "done".
-3. Read `~/.claude/skills/video-transcript/scripts/panel_extract.js` and run its whole text in the page. It opens the panel, reads every line and submits them; it returns `SENT <n> lines` or `NO_TRANSCRIPT_PANEL`. The tab then shows "Transcript saved", which is expected.
+3. Read `~/.claude/skills/video-transcript/scripts/panel_extract.js` and run its whole text in the page. It opens the panel, reads every line and submits them; it returns `SENT <n> lines; creator tracks: <names, none or unknown>` or `NO_TRANSCRIPT_PANEL`. The tab then shows "Transcript saved", which is expected.
 4. Check the receiver's output first: go on only when it says `saved <n> characters`. If it failed to start (port 8765 in use) or ended with nothing posted, use the fallback in the last paragraph of this section. Then format it, with the link so the header and chapters come from the video's details:
    ```bash
    python3 -I ~/.claude/skills/video-transcript/scripts/get_transcript.py "<link>" --from-panel "<scratch folder>/panel-<video id>.txt"
    ```
    If the details lookup itself is blocked, add `--title "<title from the page>"` and leave the link out.
+   The script labels panel text as auto-generated captions. When the SENT line names a creator track in the video's language, the panel showed that track instead: add `--source "YouTube captions uploaded by the creator (<track>), copied from the video's transcript panel"`.
 
 `NO_TRANSCRIPT_PANEL` means the video has no captions (the Whisper path) or YouTube changed the panel's markup. To tell which, take a screenshot: a panel with lines means the selectors in `panel_extract.js` need updating. The panel's lines are coarser than the script's (one per 5-10 seconds, no `>>` speaker marks).
 

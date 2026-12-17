@@ -19,6 +19,11 @@ for (const b of buttons) {
     segs = document.querySelectorAll(SEG);
   }
 }
+// Which caption tracks the video has: the panel shows the creator's track when there is one.
+// kind 'asr' marks YouTube's auto-generated track.
+const tracks = window.ytInitialPlayerResponse?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+const own = tracks ? (tracks.filter(t => t.kind !== 'asr')
+  .map(t => t.name?.simpleText || t.languageCode).join(', ') || 'none') : 'unknown';
 const lines = [];
 for (const s of segs) {
   const t = s.querySelector('.ytwTranscriptSegmentViewModelTimestamp, .segment-timestamp')?.innerText.trim() || '';
@@ -42,5 +47,5 @@ if (!lines.length) {
   f.appendChild(ta);
   document.body.appendChild(f);
   f.submit();
-  'SENT ' + lines.length + ' lines';
+  'SENT ' + lines.length + ' lines; creator tracks: ' + own;
 }
