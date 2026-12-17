@@ -44,7 +44,7 @@ Last step of a run, after the reply. This step also runs when a run fails or sto
 
 **This skill never edits itself.** It does not change its own `SKILL.md`, `scripts/open-page.sh`, the folder list, or the list of generator config files. It writes suggestions to a log that the user reviews. To act on them, the user says "review the open-in-chrome improvement log".
 
-**Log:** `~/.claude/skills/open-in-chrome/improvement-log.md`. Newest entries on top. It lives in the skill's own folder because the skill runs in a different project each time and has no data folder.
+**Log:** `~/.claude/skills/open-in-chrome/improvement-log.md`. Newest entries on top. It lives in the skill's own folder because the skill runs in a different project each time and has no data folder. If the log doesn't exist, create it with a short header that says new entries go at the top, defines the statuses APPLIED, RESOLVED, DECLINED and DEFERRED (a closed item is not proposed again), and says that a review moves closed items to an archive file once the log is over about 100 KB.
 
 ### Friction note: only when something was off
 

@@ -68,7 +68,7 @@ Last step of every audit that got past Step 0. This step also runs when an audit
 
 **This skill never edits itself.** It does not change its own `SKILL.md`, its audit steps, its fixing rules or its report format. It writes suggestions to a log that the user reviews. They act on them by saying "review the claude-md-audit improvement log".
 
-**Log:** `~/.claude/skills/claude-md-audit/improvement-log.md`. Add each entry at the top, directly under the `<!-- New entries below, newest first. -->` marker, never at the bottom.
+**Log:** `~/.claude/skills/claude-md-audit/improvement-log.md`. Add each entry at the top, directly under the `<!-- New entries below, newest first. -->` marker, never at the bottom. If the log doesn't exist, create it with a short header that says new entries go at the top, defines the statuses APPLIED, RESOLVED, DECLINED and DEFERRED (a closed item is not proposed again), and says that a review moves closed items to an archive file once the log is over about 100 KB.
 
 The log lives in the skill's own folder because every audit runs in a different project, so there is no stable data folder to put it in.
 

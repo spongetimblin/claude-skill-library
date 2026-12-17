@@ -126,7 +126,7 @@ Last step of every run. A run is one search request and its follow-ups (open, re
 
 **This skill never edits itself.** It does not change its own `SKILL.md`, `README.md`, the scripts, `config.json`, the topic keys, or what it searches and how it ranks. It writes suggestions to a log that the user reviews. They act on them by saying "review the search improvement log".
 
-**Log:** `~/.claude/skills/search/improvement-log.md`. Newest entries on top. It sits in the skill's own folder because `data/` holds only the index and is not committed.
+**Log:** `~/.claude/skills/search/improvement-log.md`. Newest entries on top. It sits in the skill's own folder because `data/` holds only the index and is not committed. If the log doesn't exist, create it with a short header that says new entries go at the top, defines the statuses APPLIED, RESOLVED, DECLINED and DEFERRED (a closed item is not proposed again), and says that a review moves closed items to an archive file once the log is over about 100 KB.
 
 ### Every run: friction note
 

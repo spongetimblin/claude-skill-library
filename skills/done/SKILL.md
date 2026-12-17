@@ -42,7 +42,7 @@ Change nothing except the log below, with one exception: an idle process that th
 
 ## Reflect and improve (suggest only)
 
-Do this after the checks and before writing the reply, because the reply has to be the last thing in the turn. It runs even when the checks failed or stopped early. Never edit this `SKILL.md` or change how the skill works; only write to `~/.claude/skills/done/improvement-log.md`, newest entry on top, creating it if it doesn't exist.
+Do this after the checks and before writing the reply, because the reply has to be the last thing in the turn. It runs even when the checks failed or stopped early. Never edit this `SKILL.md` or change how the skill works; only write to `~/.claude/skills/done/improvement-log.md`, newest entry on top. If the log doesn't exist, create it with a short header that says new entries go at the top, defines the statuses APPLIED, RESOLVED, DECLINED and DEFERRED (a closed item is not proposed again), and says that a review moves closed items to an archive file once the log is over about 100 KB.
 
 - **Every run:** a dated note of one to three lines on what got in the way. Examples: a source that could not be checked, and why (a connector missing on this account); a waiting item with no obvious place to look for its reminder; `session_text.py` failing or printing too much to read; an item the user had already handled or didn't care about. If a later message shows the verdict was wrong, add that to the entry, because a missed item is the most useful thing this log can hold. "No notable friction" is a valid note.
 - **Keep it free of names.** This skill runs in all kinds of sessions, so describe the kind of item ("a task", "an email reply"). Never quote the session or name a person.

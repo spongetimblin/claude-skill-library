@@ -212,7 +212,7 @@ The audit ends when the report is sent. What the user asks for next is their ins
 
 Last step of every audit run, including one that failed or stopped early, before sending the report.
 
-**This skill never edits itself.** It writes suggestions to `~/.claude/skills/app-audit/improvement-log.md` (newest on top; create it if missing). Findings about the apps belong in the ledger, not here.
+**This skill never edits itself.** It writes suggestions to `~/.claude/skills/app-audit/improvement-log.md` (newest on top). Findings about the apps belong in the ledger, not here. If the log doesn't exist, create it with a short header that says new entries go at the top, defines the statuses APPLIED, RESOLVED, DECLINED and DEFERRED (a closed item is not proposed again), and says that a review moves closed items to an archive file once the log is over about 100 KB.
 
 Add a dated note of one to three lines about this skill's own friction: checks that misfired or reported false positives, steps the checklist missed, apps whose layout the scope rules didn't fit, apply-rule calls that felt unclear, and what the user asked for after the report (several requests of one kind are evidence about the apply rule). "No notable friction" is a valid note.
 

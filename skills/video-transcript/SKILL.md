@@ -123,7 +123,7 @@ Lead with the result: the file's full path, the video's title and length, and wh
 
 Last step of every run, written just before the report, because the report has to be the last thing in the turn. It also runs when a run fails or stops early.
 
-**This skill never edits itself.** It writes suggestions to a log that the user reviews: `~/.claude/skills/video-transcript/improvement-log.md`, newest entries on top. Create the file if it does not exist.
+**This skill never edits itself.** It writes suggestions to a log that the user reviews: `~/.claude/skills/video-transcript/improvement-log.md`, newest entries on top. If the log doesn't exist, create it with a short header that says new entries go at the top, defines the statuses APPLIED, RESOLVED, DECLINED and DEFERRED (a closed item is not proposed again), and says that a review moves closed items to an archive file once the log is over about 100 KB.
 
 Add a dated note of one to three lines: which path produced the text (captions, browser panel, Whisper) and what forced a fallback; sites or link shapes the script didn't handle; transcript problems (lines stopping short, duplicates, chapter headings in the wrong place); YouTube panel changes that broke `panel_extract.js`; options the user asked for that the script had no flag for. "No notable friction" is a valid note.
 

@@ -254,7 +254,7 @@ Last step of every run, after the morning message. On a night that ends at the w
 
 **This skill never edits itself.** It does not change its own `SKILL.md`, its rules, its budget thresholds, its model table, its reference files or its scripts. It writes suggestions to a log that the user reviews.
 
-**Log:** `improvement-log.md` in this skill's folder. Newest entries on top. It lives in the skill's folder because every run writes to a different folder.
+**Log:** `improvement-log.md` in this skill's folder. Newest entries on top. It lives in the skill's folder because every run writes to a different folder. If the log doesn't exist, create it with a short header that says new entries go at the top, defines the statuses APPLIED, RESOLVED, DECLINED and DEFERRED (a closed item is not proposed again), and says that a review moves closed items to an archive file once the log is over about 100 KB.
 
 The log is about the skill. What the user thought of each surprise goes in that run's `RECORD.md` and the ledger, not here.
 
