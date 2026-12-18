@@ -17,7 +17,7 @@ Everything else in this file still applies, including what is left out of every 
 
 ## The order of work
 
-The list order is the priority when budget is short. One agent per asset or per batch of small assets, never two on the same asset. Give an agent three to five small assets at a time (skills, tasks, CLAUDE.md files), with one report section for each, so that fewer notifications reach the main thread; an app, a site or an MCP server keeps an agent of its own (on one run the main thread's context, not the weekly limit, ended the night). In steps 3 to 7 the batches are handed out through the queue in "The batch queue" below, where one worker does up to three batches in a row. How many run at once is set by the pace rule in "Budget and models" in `SKILL.md`: at most four agents that may edit at a time, and as many read-only agents as the pace needs. The mid-size model for audits, the small model for bulk extraction that a script or a second agent verifies, a script for anything computable. Read usage before starting each agent.
+The list order is the priority when budget is short. One agent per asset or per batch of small assets, never two on the same asset. Give an agent three to five small assets at a time (skills, tasks, CLAUDE.md files), with one report section for each, so that fewer notifications reach the main thread; an app, a site or an MCP server keeps an agent of its own (on one run the main thread's context, not the weekly limit, ended the night). In steps 3 to 7 the batches are handed out through the queue in "The batch queue" below, where an EDIT worker does up to three batches in a row and a READ-ONLY worker keeps claiming until its deadline. How many run at once is set by the pace rule in "Budget and models" in `SKILL.md`: at most four agents that may edit at a time, and as many read-only agents as the pace needs. The mid-size model for audits, the small model for bulk extraction that a script or a second agent verifies, a script for anything computable. Read usage before starting each agent.
 
 1. **The maintenance skills named in the Setup section of `SKILL.md`,** as written. A log or file whose own rules keep a change for a session with the user present is left as it is: overnight the skill records its recommended answer and changes nothing, and that is not a failure.
 2. **Whatever those skills skipped as unchanged:** run them again, naming what was skipped.
@@ -45,9 +45,9 @@ Work in steps 3 to 7 is handed out through a queue, so that one agent does sever
 **The main thread sets it up:**
 
 - A planner agent (the mid-size model, read-only apart from the files it writes) reads this file and the maintenance ledger and writes `_briefs/maint-batches.md`: one line per batch with an id (`M01`, `M02` and so on), the step, the assets by full path, whether each changed since its last check, and `may edit` or `read-only`. It also writes `_briefs/maintenance.md`, the run's own notes: the date, the steps skipped, the deadline, and where reports and findings go.
-- Each worker is started as an EDIT worker or a READ-ONLY worker, with a prompt of a few lines: which kind it is, the files to read once (`RULES.md`, `MAINTENANCE.md`, `_briefs/read-only-review.md`, `_briefs/maintenance.md`, `_briefs/maint-batches.md`), and the batch ids it may claim, in order. At most four EDIT workers run at a time; READ-ONLY workers are started at the pace the line needs.
+- Each worker is started as an EDIT worker or a READ-ONLY worker, with a prompt of a few lines: which kind it is, the files to read once (`RULES.md`, `MAINTENANCE.md`, `_briefs/read-only-review.md`, `_briefs/maintenance.md`, `_briefs/maint-batches.md`), and the batch ids it may claim, in order. A READ-ONLY worker is given every read-only id instead and rereads `_briefs/maint-batches.md` before each claim, since later rounds add to it. At most four EDIT workers run at a time; READ-ONLY workers are started at the pace the line needs.
 - Start the planner for the next round when about ten batches are left unclaimed, not when the queue is empty. On the first run with the queue, rounds planned only once the queue was empty took about 12 minutes each to be ready, and the pace ran thin for a few minutes every time.
-- Size each batch for about 20 to 30 minutes of work, in the late rounds too, including any round the main thread writes itself once the planners have run out of ranked work. A batch that is done in 5 to 10 minutes costs little, so the same number of workers spends less: on one run two to four workers on short batches moved the weekly limit about 2 to 4 points an hour from 2:30am, and the run handed off at 93%.
+- Size each batch for about 20 to 30 minutes of work, in the late rounds too, including any round the main thread writes itself once the planners have run out of ranked work. A batch that is done in 5 to 10 minutes costs little, so the same number of workers spends less: on one run two to four workers on short batches moved the weekly limit about 2 to 4 points an hour from 2:30am, and the run handed off at 93%. Write the expected minutes on each batch's line and size by them, not by the number of assets: on two runs, first-round batches sized by asset count took 2 to 5 minutes.
 
 **Each worker, in a loop:**
 
@@ -55,7 +55,7 @@ Work in steps 3 to 7 is handed out through a queue, so that one agent does sever
 2. Claim the next id on its list: `mkdir "<run folder>/maintenance/claims/<ID>" 2>/dev/null && echo claimed`. Only a `mkdir` that prints "claimed" gives the worker that batch. If it prints nothing, another worker has it: go to the next id. Skip any id that already has a report in `maintenance/`. Before these two rules were in the brief, two batches were each done twice.
 3. Do the batch as its line in `_briefs/maint-batches.md` says, as if its prompt had named it, with the batch id as the step name for its files: the report goes in `maintenance/<ID>-report.md` and each finding is appended to `maintenance/all-findings.md`. An EDIT worker follows rule 0 of `RULES.md`, the safe-fix rule and "CLAUDE.md files: extra care"; a READ-ONLY worker changes no file of the user's.
 4. Append one line to `maintenance/queue-log.md` with `>>`: the time, its name, the batch id, the finding counts, and the files changed.
-5. After three batches, or when no id on its list is left, stop. Its final message, once, is under 60 words: the batches it did, findings by seriousness, and every file changed outside the run folder.
+5. An EDIT worker stops after three batches, or when no id on its list is left. A READ-ONLY worker keeps claiming until the deadline in `_briefs/maintenance.md`, or until no read-only id is left unclaimed: on several runs batches and single-topic reviews finished in 2 to 10 minutes, and the main thread spent the night starting replacements, about 100 on one night. Its final message, once, is under 60 words: the batches it did, findings by seriousness, and every file changed outside the run folder.
 
 ## CLAUDE.md files: extra care (every step)
 
@@ -69,7 +69,7 @@ A CLAUDE.md holds the instructions for a project, or for every project. This sec
 - The value does not set what a session does. A threshold, limit, schedule, date, model name or person's name is a rule, even when it reads like a fact.
 - The original is copied to `maintenance/before/` first. If the file is not in git, that copy is its only undo.
 
-**Everything else is suggest-only:** a rule added, changed, reworded, moved or removed; a dead reference with no single replacement; a contradiction between rules; text that looks outdated or redundant; a missing rule. Report it with the exact text proposed.
+**Everything else is suggest-only:** a rule added, changed, reworded, moved or removed; a dead reference with no single replacement; a contradiction between rules; text that looks outdated or redundant; a missing rule. Report it with the exact text proposed. For an addition, also give the number of words it adds and the file's current size, shortest wording first.
 
 **Each edit is reported by itself,** first under "Changed" in the report: the file, the line number, the old value and the new one. Before the hand-off, an agent that has not read the first agent's notes rechecks every one against the conditions above and restores the original where any of them fails.
 
@@ -110,7 +110,7 @@ If it is unclear whether a fix is safe, it is not. Report it.
 
 **Skills (step 4) and scheduled tasks (step 5).** Read-only unless the safe-fix rule allows the edit:
 
-- every path named in `SKILL.md`, its reference files and its scripts resolves;
+- every path named in `SKILL.md`, its reference files and its scripts resolves, apart from the off-limits paths in rule 5 of `RULES.md`, which are never checked;
 - every tool, skill, MCP tool and connector it names exists in this session;
 - its scripts pass a syntax check (`bash -n`, `node --check`, `python3 -c "import ast,sys; ast.parse(open(sys.argv[1]).read())"`);
 - the frontmatter parses and `name` matches the folder;
@@ -151,6 +151,7 @@ The exact lines and times are in "Budget and models" in `SKILL.md`. In short, wh
 - **The weekly limit is used.** At 95%, start no new agent that may edit; every edit, this report and the hand-off are finished by 97%; read-only review runs on to 100%.
 - **The weekly reset is near.** No new editing agent in the last 60 minutes before it, hand-off at 45 minutes before, every agent stopped at 10 minutes before. Nothing is spent after the reset.
 - **A `stop by <time>` in the invocation.** That time takes the reset's place: the same lines, worked back from it.
+- **In 5-hour mode, the last 5-hour window before the reset nears its end.** The hand-off comes at about 90% of that window; read-only review may go on afterwards. Any earlier window only pauses new work until it resets (see "Pace to a line" in `SKILL.md`).
 
 The user's wake time is not a stop.
 
@@ -186,7 +187,7 @@ One section per asset, in this format:
 - **Waiting for you:** at most ten findings, the ones most worth the user's time first, one line each with the proposed fix or the patch file.
 - **Checked and clean:** one line per step with counts.
 - **Not checked, and why.**
-- **Where it stopped:** the step, the time, and the weekly percent used.
+- **Where it stopped:** the step, the time, and the weekly percent used (and the 5-hour window's, in 5-hour mode).
 
 One screen means about 500 words at most. Count them before the hand-off, and move what does not fit to `maintenance/all-findings.md`. One run's report came back at about 1,100 words; the two before it fit in about 500.
 
