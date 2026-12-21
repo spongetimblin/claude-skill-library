@@ -62,6 +62,7 @@ The user sees nothing until step 1 is ready.
 ## The loop
 
 - **"done", "what's next" or similar:** the next step, nothing else.
+- **"The next task" or "am I done" for a project or area:** read its open to-dos fresh before answering, in Things (`get_today`, or the project's or area's to-dos with their deadlines), and pick the earliest deadline first. Never answer from to-dos mentioned earlier in the session (2026-12-21, from the work twin: a task due that day was called done, and one due the next day was picked ahead of it).
 - **A step changed something Claude can read from outside** (a DNS record, a live page, a public file): confirm it before sending the next step, retrying for up to two minutes, and say in that step that it was checked. Use the address the site now serves, such as HTTPS once a certificate is live.
 - **A screenshot or a question:** answer it first in a sentence or two ("Yes, those permissions are right."), then say where to pick up.
 - **They change the plan** ("I have to use onetimesecret, not 1Password"): adjust the remaining steps and keep going without comment.
