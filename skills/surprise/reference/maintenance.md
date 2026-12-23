@@ -165,6 +165,7 @@ Running out of changed assets is not a stop either. When every asset that change
 - In the first pass, skip an asset that has not changed since its "Last checked" line (same git commit, or no file newer than that date) and has no open findings.
 - After each asset, update its section: the date, the commit or newest file date, what was applied, and what is open.
 - Agents write those updates in their own reports, and they go into the ledger in one merge, once the last editing agent has finished, not report by report: on one run, late reports needed six merges in under an hour. Read-only reports that arrive after that pass stay in `maintenance/all-findings.md`. The next run, before step 3, reads the previous run's `all-findings.md` and merges what the ledger does not hold yet.
+- Make the merge at the hand-off, not before it, so that it holds every batch finished by then: on one run it was made 45 minutes before the hand-off with a round still running, and that round's 17 ledger lines were left out.
 
 One section per asset, in this format:
 
@@ -192,3 +193,5 @@ One section per asset, in this format:
 One screen means about 500 words at most. Count them before the hand-off, and move what does not fit to `maintenance/all-findings.md`. One run's report came back at about 1,100 words; the two before it fit in about 500.
 
 Every other finding goes in `maintenance/all-findings.md`, ranked, one line each.
+
+Write the report at the hand-off, once the last batch that will finish before it has finished. A report written earlier is brought up to date then: "Where it stopped", and every finding from a batch that finished since, which gets the same verification (step 4 of the second pass) as the others. On one run the report was written 45 minutes before the hand-off, so its last line was out of date and one late finding was never verified.
