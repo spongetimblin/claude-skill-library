@@ -14,7 +14,7 @@ Rules that apply to every row: read-only, never through a visible browser after 
 | Cloud files | The local sync folder | Note which file types are pointers rather than content (a Google Sheet or Doc in a Drive folder is a small JSON file holding an id; read it through the Drive connector instead). |
 | Personal site or profiles | Local repo or the live site | The best plain statement of what the user loves, in their own words. |
 | Apps and projects | Each project's `README.md`, `CLAUDE.md`, `TODO.md` or `TASKS.md` | What is built, what is parked, what the user has written down as a next step. |
-| Pets, health, finances | Local folders, each starting from its own `CLAUDE.md` or README if there is one | Sensitive. Patterns from the user's own records only, with the source file cited for every fact, and no advice. |
+| Pets, health, finances | Local folders, each starting from its own `CLAUDE.md` or README if there is one | Sensitive. Patterns from the user's own records only (another person's health records are never a source), with the source file cited for every fact, and no advice. |
 | Notes | A notes vault or notes folder | Often the richest source of half-formed ideas. |
 | Home folder | Desktop, Documents, Downloads, code | Read-only. Never the off-limits paths from the Setup section. |
 | Browser bookmarks | The bookmarks file (Chrome keeps JSON under its profile folder) | What the user meant to get back to. |

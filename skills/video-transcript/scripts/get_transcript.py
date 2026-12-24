@@ -210,11 +210,12 @@ def units_from_cues(path):
         text = re.sub(r"\s+", " ", text)
         if not text or (text == prev and not rolling):
             continue
-        new = text[len(prev):].strip() if prev and text.startswith(prev) and not rolling else text
+        more = bool(prev) and text.startswith(prev + " ") and not rolling  # the last cue again, with more
+        new = text[len(prev):].strip() if more else text  # whole words only: "So", then "Some people"
         prev = text
         if not new:
             continue
-        speaker = None
+        speaker = units[-1][2] if more and units else None  # the label went with the repeated words
         sm = re.match(r"^((?:SPEAKER_\d+|Speaker \d+|[A-Z][\w.' -]{0,40})):\s+(.*)$", new)
         if sm and len(sm.group(1).split()) <= 4 and (
                 re.fullmatch(r"Left channel|Right channel", sm.group(1))

@@ -65,7 +65,8 @@ These hold from the first tool call to the morning message, for the main session
 **Scope:**
 
 - **Personal only. The user's job is out of scope in every run, and no option turns it on.** Nothing a run builds, reads, checks or reports on is work: not a work drive, work repos, work skills or scheduled tasks, exported work chats, or work tools and accounts (a support desk, a project tracker, chat, work mail). List each work location as an off-limits path in the Setup section. If a personal file turns out to hold work material, such as a work chat inside a personal export, leave it out and raise no finding about it.
-- Something made for or about another person (a spouse, a friend) is fine as a file for the user. It is never shared with that person.
+- **About the user, or at most things they share with a partner or household.** Another person's health is off limits, even when the user can open those records: no findings, questions or reminders about it, no reading that person's health records or patient portal, and never a message for that person to send to a doctor. Don't tell the user what to tell someone else. Shared matters such as household finances, school paperwork or appointments the user helps with are fine. List another person's health folder as an off-limits path in the Setup section.
+- Something made for another person (a gift, a card for a friend) is fine as a file for the user. It is never shared with that person.
 
 ## Before they go to bed (preflight)
 
