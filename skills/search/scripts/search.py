@@ -100,7 +100,7 @@ DEFAULT_INDEX = SKILL_DIR / "data" / "search-index.db"
 # says which session is on which topic, and shows a session in the app (--open).
 SESSIONS_SCRIPT = Path(__file__).resolve().parent / "sessions.py"
 
-SCHEMA = 4   # 2: the text typed after a slash command is kept. 3: and messages typed while Claude worked. 4: PR monitor events left out
+SCHEMA = 5   # 2: the text typed after a slash command is kept. 3: and messages typed while Claude worked. 4: PR monitor events left out. 5: and side-session events
 DEFAULT_LIMIT = 8
 NEAR_WORDS = 60   # how close together, in words, counts as about the same thing
 STALE_EXPORT_DAYS = 30
@@ -113,7 +113,7 @@ DATED = re.compile(r"\d{4}\.\d{2}\.\d{2}")
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 # Text the app wraps around a message. None of it is something the user typed.
 WRAPPED = re.compile(
-    r"<(system-reminder|local-command-[a-z-]+|command-[a-z-]+|task-notification|ci-monitor-event)\b[^>]*>.*?</\1>",
+    r"<(system-reminder|local-command-[a-z-]+|command-[a-z-]+|task-notification|ci-monitor-event|side-sessions-event)\b[^>]*>.*?</\1>",
     re.S)
 # A slash command is stored as tags too, but its name and the text after it are
 # what the user typed, so those two are kept.
