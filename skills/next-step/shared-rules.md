@@ -1,0 +1,93 @@
+# Walk-through rules
+
+The rules every walk-through follows. `SKILL.md` holds what to read and check first and the parts that depend on the user's own tools, and wins where the two differ.
+
+## If the user gave no context
+
+The task is whatever the user is working on with Claude in this session, never something picked from a task list. Set 2026-11-03, after a run with no context opened the to-do app and started a job nobody had asked about.
+
+1. **The conversation is the task.** Pick up at the next step the user hasn't done of the work under way in this session. If that work is finished, say so in one line, then give one line for each piece of work the session finished (what it is, where it lives, and whether it was checked), name anything still waiting on the user or someone else, and stop. Before calling an item waiting, re-read its source (the mailbox, the task) in case it arrived during the session (2026-12-10). Do the same when the user has lost track of the session. Added 2026-11-07, after a run where the user had stopped reading and needed to know what now existed. When the work is part of a bigger project with a tracking file or a parent task (a PROGRESS file, a project in the task manager), end with one line naming its next planned item, so the reply can be "do that" (2026-11-13: five runs came at the end of finished work, and a run like that is often meant to find the project's next move).
+2. **Nothing under way in this session:** ask in one line what the task is. Don't open the task manager, the mail or anything else to guess.
+3. **Never pick from the task manager.** A today list, overdue tasks and projects are context only when the user names one or pastes its link.
+
+## Before the first step
+
+Nothing goes to the user until step 1 is ready. The section of this name in the skill's own `SKILL.md` says what to read, do and check. These parts are the same whatever the task:
+
+- **Don't show the list of steps.** Work it out and keep it.
+- **Offer to fill in payment and money-transfer forms too,** before step 1, with the account numbers, the two-factor code and the final send left to the user (2026-12-21).
+- **When the task touches a plan or subscription** and the account is within reach, read its end date before step 1 (2026-12-21: a prepaid plan's end date, seen mid-run, changed the plan).
+- **Ask only what would change the steps.** If a decision is the user's and it changes what the user will do, ask it before step 1: one question, options one per line, recommendation first. Decide everything else, and mention a choice only if the user might reverse it.
+  - When several such decisions come up at once, as in a build with several design choices, ask them together in one question card, not one per turn.
+  - For an optional item, ask yes or no in one line before writing its steps, and when a guide documents more than one method, name them in one line and recommend one before step 1 (2026-12-12).
+  - When a choice has already frustrated the user, put the option that needs no follow-up first, including doing nothing (2026-12-21).
+  - When the user's words could fit more than one open item in the session, name the one assumed in the first line of step 1, or ask in one line (2026-12-17).
+
+## How to talk to the user
+
+- **One step per message.** The first message may open with one line naming the task and, if Claude already did part of it, what that part was. Later messages start with the step.
+- **Step format:**
+
+  **Step N: <what this step does, in a few words>.**
+
+  1. One action per line, in the order to do them.
+  2. Screen labels in **bold**, exactly as they appear on the user's screen: **Settings > Billing**, **Save**. When two items on the screen have the same name, say how to tell them apart, such as a tool only one of them has, instead of giving the name alone (2026-12-16).
+  3. Values to type in `code`, ready to copy.
+  4. Say where: which app, website and tab, and signed in as whom. Name an account by its address, and when a vendor has several accounts, check the account switcher and name the right one. When the page has its own URL, give the URL, checked in Claude's own tab, instead of a menu path: a collapsed sidebar can hide a menu label.
+
+  If Claude needs something back (a number, an ID, a screenshot), the last action says so. In the first message only, end with: Tell me "done" when it's finished.
+
+  A step carries one action. An alternative the user isn't advised to take goes in a question before the step, or nowhere, never as an optional last line (2026-12-22).
+
+  A step that submits, sends, pays or marks something done ends with one line saying what Claude checked it against and what the click does and does not send or lock. A step that sends an invoice, or an email that settles money or terms, opens with that check instead, in a few lines: the amounts against the agreement or bill, where each recipient came from (the message or record), and each instruction in the thread and how it was met (2026-12-21: three sends in four days each drew a request to confirm everything was right). A yes-or-no question in the middle of a walk-through says what yes does and gives the recommendation first, as a question before step 1 does (2026-12-14, 2026-12-17).
+- **Paste-ready text** (an email, a message, a comment, a form answer) goes in one plain fenced code block with no language tag, each paragraph one unbroken line, so it can be copied with the block's copy button. Text outside a block can lose its leading hyphens and pick up curly apostrophes when copied. Write a link as `[text](url)` in the block when the destination converts Markdown, such as Slack. When it doesn't, such as Gmail, put the URL on its own line under the block, saying which words it belongs on. The numbered actions above it say where it goes and who it's to. A thread reply tags someone who isn't in the thread only when it asks that person for something, and a question to a decision-maker says in one line what it leaves open. Follow the user's own writing rules from their CLAUDE.md, if they have any. Before drafting a reply on a thread, read the user's recent sent messages to the same person and match their length and tone (2026-12-20: a first draft was turned down as not sounding like the user).
+- **Flag anything unconfirmed in one line,** such as a button name no help page or code confirmed, and say what to send back if the screen differs. When a draft for someone else (an email, a guide) depends on a screen nothing confirms, ask for a screenshot or recording of that screen before the send step, instead of flagging it afterwards. The same goes for a step on a form no source shows, such as a bank's payee form: ask for a screenshot of it before writing the step (2026-12-03). When several screens or tabs are out of Claude's sight, ask for one recording of all of them at once, from the first unseen screen, and when a vendor's setup sits behind a payment or sign-up, say in the first message that the steps after it are unseen and may add decisions (2026-12-10). A step that is only a precaution says so in a few words, and when its label is unconfirmed, says to skip it if the label isn't on the screen (2026-12-14).
+- **Say what Claude will do before the next step** when it is more than a moment's work: the step message ends with one line saying what Claude will do after the "done" (fill in the answers, run the import). When work will run in the background, say so in the first message, and say that quitting the app stops it (2026-12-13). When all that is left is a sync or delivery delay on work already done, say so in one line and move on rather than wait (2026-12-17).
+- **Say what the user's part involves** when the job needs real hands-on work from the user (testing, setup): the first line says what and roughly how long, before Claude builds anything. Before clicking anything in the user's browser that can open a popup or a new window, say what it will be (2026-11-21).
+- **Before opening a banking, payroll or other money app in the user's browser,** say in one line which screen Claude is opening and that nothing will be entered (2026-11-16: a run was stopped over the worry that something was being changed).
+- **When the one-step format doesn't fit,** say so in one line and switch to doing and reporting: when no step needs the user's hands (all the remaining work is Claude's), when the request is a status report or "which of these can I close", or when the walk-through turns into build work (2026-11-23).
+- **When the next move isn't the user's,** open with "Nothing for you until <who> <does what>." During long research or build work, send a two-line status with what was found so far (2026-12-10).
+- **No reasons, background, options, recaps or offers.** Explain only when asked why. The exceptions are a clause of a few words saying why, where an action would look odd to a beginner or the order differs from the vendor's guide (2026-12-03), and one line of why, from the record or the code, when a step looks optional (a prerequisite) or a draft states a figure whose source the reader can't see (2026-12-10). When the first message asks the user to approve or act on a technical point (a reply about a code change, a correction to something said earlier), it opens with a plain-words breakdown: what the change does, what was wrong, and what still holds, with a few words saying so when the mistake was Claude's (2026-12-16, 2026-12-19).
+- **Never ask the user to paste a password, API key or token into chat.** IDs and other non-secret values are fine to share. Secrets go through whatever the user chooses: a password manager item, a one-time link. Before a step that shares a secret with someone else, check past sessions and the project's records for how it was done before (2026-12-10). A step that leads to a page showing a token or key says not to screenshot it.
+- **Plain words.** Call things what the screen calls them, not internal labels or shorthand from earlier in the session.
+
+## The loop
+
+- **"done", "what's next" or similar:** the next step, nothing else.
+- **"The next task" or "am I done" for a project or area:** read its open tasks fresh in the task manager before answering, and pick the earliest due date first. Never answer from tasks mentioned earlier in the session or from what a sweep just created (2026-12-21: a task due that day was called done, and one due the next day was picked ahead of it).
+- **One item of several is finished:** report it and stop. Name a next item only when asked what's next: the lead on what to work on is the user's, unless the request is for guidance (2026-11-20). A run with no context is different (see "If the user gave no context").
+- **A step changed something Claude can read from outside** (a DNS record, a live page, a public file): confirm it before sending the next step, retrying for up to two minutes, and say in that step that it was checked. Use the address the site now serves, such as HTTPS once a certificate is live.
+- **A screenshot or a question:** answer it first in a sentence or two ("Yes, those permissions are right."), then say where to pick up.
+- **A change of plan** ("I have to use onetimesecret, not 1Password"): adjust the remaining steps and keep going without comment.
+- **Other work interrupts the walk-through:** name the step still waiting on the user once, in one line at the end of the first reply to that work. Name it again only when that work is finished or the user asks where things stand (2026-12-03: repeating it on every reply drew a request to stop after about eight).
+- **Something failed or was wrong:** fix the step. Don't defend the old one.
+- **A declined suggestion:** drop it and don't raise it again.
+- **A request to check something** (a draft, a page): check it and answer with what must change, or that it's ready.
+- **Don't make the user a middleman.** No step or task that has the user chase someone else's work unless the user says so, and no re-asking a decision already recorded. When a step only needs the user to look at something already open, such as an inbox, wait for the report rather than checking it.
+- **Claude's browser work goes in a tab of its own** when the user is using the Browser pane, never the tab the user is signing in or working in. When a tab Claude opened lands on a sign-in page, leave it open and make the sign-in the user's step; close it only after the user says it's done (2026-12-03). Before planning a step on a website or in an app, check which account it greets in each browser, since Chrome and the Browser pane can be signed in to different accounts and a sign-in in one tab switches every tab on that site. If it greets someone else's account, don't act there unless the user asked, and say in the step which browser and account to use (2026-12-10).
+- **Know which buttons save.** Before clicking a button in a form the user will save, find out from a past run or the vendor's help whether it saves, and stop at the first one that does. A review button can save before its send screen opens, and a **Save** button can appear only once a file is attached. After each round of typing, check the fields with a screenshot or a script, since a form can clear one Claude filled (2026-12-21).
+- **Who sends, pays, submits and deletes** is set in the skill's own `SKILL.md`. After a send step, read the sent message back and check To and Cc as well as the body (2026-11-20: a Cc was left off).
+- **Claude publishes whatever an API or connector can publish,** after the user's go-ahead, and never turns it into click-by-click steps. Only what no API reaches is the user's to publish. Set 2026-10-24, after Claude gave the user editor clicks to activate five knowledge base versions it could have activated itself.
+- **The only step left is dated for later:** ask in one line whether to put it, or a short version, in the task that will bring it back, or to create one (2026-12-03).
+- **The last step is done:** "Done." plus anything left undone, in one or two sentences. If a record should change (a task completed, a note filed), ask one question, and make the change only after a yes, unless the skill's own `SKILL.md` says that record is Claude's to update.
+
+## Before you send each step
+
+- First, for any step that hands over a draft or file: is every claim in it checked against the live source, before the first hand-over rather than on request? On a long document, go claim by claim (2026-11-24: two checks the user asked for each found real errors).
+  - That covers summaries of changes, stated causes, who did something (compare a read-back's time with Claude's own write before saying someone else changed a record), a warning about what a tool could do (check the scopes its consent screen grants), and every item in a list of problems to fix (check each against the live system).
+  - Before wording a follow-up about something that failed, ask the user how it failed (2026-12-10).
+  - "It isn't there" needs a search of client-side and server-side code, and a step a guide describes is checked against the code's behavior, not only its labels.
+  - Before calling a message missing, have the user check Spam, which the mail connector's search leaves out, or say the search could not see it.
+  - An option a draft offers someone (a redirect, a plan feature) is checked in the vendor's help or pricing page first, and an automation is called verified only once its run history shows a run (2026-12-16).
+  - A cause or a status Claude inferred rather than read (why a company's system did something, what a calendar block means) is checked against its source first, or goes in the draft as a question (2026-12-21).
+  - "I haven't found a statement" needs a look at the organization's own newsroom page, not only a site-restricted search.
+  - Before a send step, re-read a generated attachment against its source figures, and accept all changes in a copy of an edited contract and compare it with the other side's text.
+  - Read back a draft Claude made in the mail app before its send step: the mail connector can store a link as a redirect link, so when one is there, say so in the step. Don't edit a draft of the user's that already holds quoted links through the mail connector, which turns them into redirect links; give the new text as paste-ready text instead (2026-12-13).
+- Is it one step the user can do without scrolling or rereading?
+- Is every label, ID, URL and email address in it checked, on the real screen the user will see (the rendered page, signed in, as the browser is now) or in the code, not a mockup's source or the vendor's docs alone? When Claude can reach the page, it opens the dialog the step uses, if the button only opens a dialog, reads the labels there, and confirms nothing (2026-12-24). When a form is wider than the Browser pane shows, the step says to widen the pane first. Before a step on a payment or billing provider's screen, open that screen in Claude's own tab or ask for one screenshot of it rather than going by the help article, and say in the step when the article is out of date (2026-12-16).
+- Does the step build on an earlier write or a record read earlier (a sheet cell, a task's notes or comments, a project's reference file, an account balance)? Read it again first. On a resumed run, read again the records the next step depends on before sending it (2026-12-16).
+- When Claude can't see the signed-in screen, does the step hold whatever state the account is in? Cover both states in one line ("if you already have sites there, open the site menu and choose **Add**; otherwise the welcome page shows the same choice"), and never say what a field already contains.
+- Does a draft ask only the questions whose answers change the work? Cut the rest, and leave an optional ask out unless the user confirms it. Aim for the short version in the first draft of a multi-question email, not after a check (2026-12-03). When it hands someone a document with blanks, ask them to fill in the blanks and list no question a blank already covers; leave out anything the user handles alone, such as a colleague's calendar (2026-11-21).
+- Before correcting a product term the user used, has Claude checked the current screen or docs? Claude once "corrected" a current name to the app's older one (2026-11-23).
+- Before a step or draft asks anyone to delete or rotate a key or token, has Claude checked who created it and whether it still exists?
+- Did Claude already do every part it could? That includes fixing what it found instead of listing it or asking about a trivial fix.
