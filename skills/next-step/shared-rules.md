@@ -54,6 +54,7 @@ Nothing goes to the user until step 1 is ready. The section of this name in the 
 ## The loop
 
 - **"done", "what's next" or similar:** the next step, nothing else.
+- **`/next-step` typed again during a walk-through:** the same as "done", unless a new task comes with it. Follow the copy of the skill already in the conversation, and load it again only when that copy is gone, such as after the conversation was summarized.
 - **"The next task" or "am I done" for a project or area:** read its open tasks fresh in the task manager before answering, and pick the earliest due date first. Never answer from tasks mentioned earlier in the session or from what a sweep just created (2026-12-21: a task due that day was called done, and one due the next day was picked ahead of it).
 - **One item of several is finished:** report it and stop. Name a next item only when asked what's next: the lead on what to work on is the user's, unless the request is for guidance (2026-11-20). A run with no context is different (see "If the user gave no context").
 - **A step changed something Claude can read from outside** (a DNS record, a live page, a public file): confirm it before sending the next step, retrying for up to two minutes, and say in that step that it was checked. Use the address the site now serves, such as HTTPS once a certificate is live.

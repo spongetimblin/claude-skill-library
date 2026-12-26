@@ -54,6 +54,19 @@ def text_of(content):
     return ""
 
 
+def card_answers(entry):
+    """What the user chose or typed on a question card, with each question. The app stores
+    both only in the card tool's result, so they are in no message text."""
+    made = entry.get("toolUseResult")
+    answers = made.get("answers") if entry.get("type") == "user" and isinstance(made, dict) else None
+    out = []
+    for question, answer in (answers if isinstance(answers, dict) else {}).items():
+        answer = ", ".join(map(str, answer)) if isinstance(answer, list) else answer
+        if isinstance(answer, str) and answer.strip():
+            out.append(f'Answering "{question.strip()}": {answer.strip()}')
+    return "\n".join(out)
+
+
 def queued_text(entry):
     """A message the user typed while Claude was working. The app stores it as a
     queued_command attachment, not a user record. Task notifications and anything the
@@ -120,7 +133,7 @@ def main():
                 continue
             if entry.get("isSidechain") or entry.get("isMeta") or entry.get("isCompactSummary"):
                 continue
-            text = SKIP_TAGS.sub("", text_of(entry.get("message", {}).get("content"))).strip()
+            text = SKIP_TAGS.sub("", text_of(entry.get("message", {}).get("content"))).strip() or card_answers(entry)
             if text:
                 turns.append((entry.get("timestamp", "")[:16], entry["type"].upper(), text))
 

@@ -100,7 +100,7 @@ DEFAULT_INDEX = SKILL_DIR / "data" / "search-index.db"
 # says which session is on which topic, and shows a session in the app (--open).
 SESSIONS_SCRIPT = Path(__file__).resolve().parent / "sessions.py"
 
-SCHEMA = 5   # 2: the text typed after a slash command is kept. 3: and messages typed while Claude worked. 4: PR monitor events left out. 5: and side-session events
+SCHEMA = 6   # 2: the text typed after a slash command is kept. 3: and messages typed while Claude worked. 4: PR monitor events left out. 5: and side-session events. 6: question cards and plans are kept
 DEFAULT_LIMIT = 8
 NEAR_WORDS = 60   # how close together, in words, counts as about the same thing
 STALE_EXPORT_DAYS = 30
@@ -441,6 +441,19 @@ class Files:
 
 # ------------------------------------------------------- reading the sources
 
+def card_answers(record):
+    """What the user chose or typed on a question card, with each question. The app stores
+    both only in the card tool's result, so they are in no message text."""
+    made = record.get("toolUseResult")
+    answers = made.get("answers") if record.get("type") == "user" and isinstance(made, dict) else None
+    out = []
+    for question, answer in (answers if isinstance(answers, dict) else {}).items():
+        answer = ", ".join(map(str, answer)) if isinstance(answer, list) else answer
+        if isinstance(answer, str) and answer.strip():
+            out.append(f'Answering "{question.strip()}": {answer.strip()}')
+    return "\n".join(out)
+
+
 def said(record):
     """What the user or Claude said in one transcript record, with its speaker mark."""
     who = record.get("type")
@@ -462,6 +475,10 @@ def said(record):
     elif isinstance(content, list):
         parts = [b.get("text") or "" for b in content
                  if isinstance(b, dict) and b.get("type") == "text"]
+        # A plan is shown to the user to approve, and is stored only as its tool's input.
+        parts += [str((b.get("input") or {}).get("plan") or "") for b in content
+                  if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == "ExitPlanMode"]
+        parts.append(card_answers(record))
     else:
         return None
     text = TYPED.sub(lambda m: " " + m.group(2) + " ", "\n".join(parts))
