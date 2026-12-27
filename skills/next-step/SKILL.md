@@ -32,7 +32,7 @@ The shared rules have a section of this name too; both apply.
 
 - **The task manager** is whichever one is connected. For "the next task" or "am I done", read today's list, or the project's or area's to-dos with their deadlines. With no context, today's list is never the source of the task.
 - **The user pays themselves. Claude sends, submits or deletes only after their yes in chat to that one action.**
-- **A to-do is completed only after they say yes,** like any other record.
+- **A to-do whose work is finished is Claude's to complete, without asking.** Read its current state first, including completed and canceled to-dos. If it is still open, complete it and say so in one line; if the user already closed it, say nothing about it. A to-do with work left, or one they said to leave open, stays open.
 
 ## Reflect and improve (suggest only)
 
