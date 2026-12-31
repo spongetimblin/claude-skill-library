@@ -116,7 +116,7 @@ If the header defines no statuses, also add this paragraph at the end of the hea
 
 Change the `STATUS: AWAITING REVIEW` tag in place and add the sentence after it. Do not delete an entry or reword its reasoning; the entry is the record. If the log keeps a separate list of open items, bring it up to date as well.
 
-Then add one review entry where the header says new entries go, at the heading level the log's other entries use, with one line per item: the decision, and what changed or why not. The heading depends on how the log triggers its synthesis:
+Then add one review entry where the header says new entries go, at the heading level the log's other entries use. Read the top of the log again just before adding it: a run in another session can add a note while the review is under way, and the review entry then has to sit below that note and say so. Under it, one line per item: the decision, and what changed or why not. The heading depends on how the log triggers its synthesis:
 
 - **The trigger counts friction notes since the last synthesis** (skills run by hand): `## 2026-10-01 - Review and synthesis (covers every note through 2026-10-01)`. The word "synthesis" makes the skill count its notes from this entry.
 - **The synthesis runs on a calendar** (scheduled tasks): `## 2026-10-01 - Review`. Leave "synthesis" out, so the task doesn't take the review for the synthesis it still owes.

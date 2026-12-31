@@ -42,6 +42,8 @@ Step 1 follows those skills' own rules. Steps 2 to 8 follow this file. "CLAUDE.m
 
 Work in steps 3 to 7 is handed out through a queue, so that one agent does several batches and fewer final messages reach the main thread. On the run that introduced it, the main thread's context was rising about a point with each notification; with the queue, notifications fell to roughly a third, and the hand-off came at 54% of its context after about 120 agents. Step 1 is not queued: each maintenance skill keeps its own agent.
 
+**A foreman agent runs the queue (the standard way).** The main thread starts one foreman on the top model with `_briefs/foreman.md` and does not start the planner or the workers itself; the foreman plays the main thread's part in everything this section says. On one run a foreman ran 159 batches with about 45 agents and sent the main thread a handful of messages, and on another the main thread was at 58% of its context at the hand-off. The foreman's brief names the files to read first, the steps skipped and the steps that have their own agent, the pace line and the limits from "Budget and models" in `SKILL.md`, the clock times for the last editing worker, the report, the one ledger merge and the stop, and when to message the main thread: once the report is written, when a rule was broken, or when something needs the user. In 5-hour mode the three-agents-at-a-time rule holds from the foreman's first wave: on one run eight workers in the first 20 minutes used 38% of the window, and the foreman then paused four times. The foreman writes `_briefs/maint-batches.md` and `_briefs/maintenance.md` itself and keeps `maintenance/foreman-log.md` (time, window, weekly and top-model percent, agents running). Two controls stay with the main thread. A `maintenance/STOP` file stops the foreman and every worker at once, because a message to the foreman can take up to 40 minutes to arrive. A watchdog timer reads the foreman's log, `maintenance/queue-log.md`, `maintenance/all-findings.md` and the claims folder: the foreman's log alone is written too seldom, and watching only it fired the watchdog for nothing on one run.
+
 **The main thread sets it up:**
 
 - A planner agent (the mid-size model, read-only apart from the files it writes) reads this file and the maintenance ledger and writes `_briefs/maint-batches.md`: one line per batch with an id (`M01`, `M02` and so on), the step, the assets by full path, whether each changed since its last check, and `may edit` or `read-only`. It also writes `_briefs/maintenance.md`, the run's own notes: the date, the steps skipped, the deadline, and where reports and findings go.
@@ -51,7 +53,7 @@ Work in steps 3 to 7 is handed out through a queue, so that one agent does sever
 
 **Each worker, in a loop:**
 
-1. Check `date`. Past the deadline in `_briefs/maintenance.md`, stop.
+1. Check `date`. Past the deadline in `_briefs/maintenance.md`, stop. Stop too when `maintenance/STOP` exists.
 2. Claim the next id on its list: `mkdir "<run folder>/maintenance/claims/<ID>" 2>/dev/null && echo claimed`. Only a `mkdir` that prints "claimed" gives the worker that batch. If it prints nothing, another worker has it: go to the next id. Skip any id that already has a report in `maintenance/`. Before these two rules were in the brief, two batches were each done twice.
 3. Do the batch as its line in `_briefs/maint-batches.md` says, as if its prompt had named it, with the batch id as the step name for its files: the report goes in `maintenance/<ID>-report.md` and each finding is appended to `maintenance/all-findings.md`. An EDIT worker follows rule 0 of `RULES.md`, the safe-fix rule and "CLAUDE.md files: extra care"; a READ-ONLY worker changes no file of the user's.
 4. Append one line to `maintenance/queue-log.md` with `>>`: the time, its name, the batch id, the finding counts, and the files changed.
@@ -141,6 +143,8 @@ When steps 1 to 7 are done and budget is left:
 6. **Write `maintenance/only-you-can-check.md`:** one page of what only the user can check, such as anything on a phone, anything to listen to, and anything behind a sign-in.
 
 Steps 3 to 6 are the only maintenance work allowed after the hand-off. Each agent doing them adds its findings to `maintenance/all-findings.md` as it finds them, so that being cut off loses nothing.
+
+**Look for what affects the user now or later, not for errors in old records.** Going through one run's findings, the user turned down deleting old accounts, amending filed tax returns and correcting the start month of a job held years ago. A mistake in a closed record is a finding only when it changes something still ahead of them.
 
 **Do not pile up findings.** The second run produced 580 findings and 168 patches, and the user, going through them, felt overwhelmed by the detail. Once every asset has had one deep review in this run, start no second round of reviews while any of the following is left, in this order: steps 4 and 5 for everything found so far; re-checking the open findings already in the maintenance ledger from earlier runs, and marking the ones that are no longer true; reviews of code no agent has read yet. Only when all of that is done does a second round of step 3 start. Stop only at a stop below.
 

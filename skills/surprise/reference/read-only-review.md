@@ -33,7 +33,7 @@ Before you start, read the reports in `maintenance/` that cover your asset and t
 ## Patches
 
 - One finding per patch, the smallest change, in the voice of the file. Unified diff. Paths may have spaces, so put the apply command in a `#` comment at the top in this form and test that exact form on a copy: `patch -V none "<full path to the file>" < "<patch file>"`.
-- Test on a COPY in your scratch subfolder only. Before any patch, build, script or server command, check that every path it writes to is inside your scratch subfolder. Never run `patch`, even with `--dry-run`, against a real file.
+- Test on a COPY in your scratch subfolder only. Before any patch, build, script or server command, check that every path it writes to is inside your scratch subfolder. Never run `patch`, even with `--dry-run`, against a real file. Before a test run of an app's copy, blank or stub every outside address in it, as rule 16 of `RULES.md` says.
 - Keep a file's line endings. Some files use CRLF, and rewriting them turns a three-line change into a whole-file change.
 - Published words (site pages, posts, notes) and instructions (CLAUDE.md, SKILL.md, task prompts, guides) are the user's: give the exact replacement text in the report. Write a patch for those only when the change is one value with one clearly right answer.
 

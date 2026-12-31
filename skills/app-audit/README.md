@@ -12,7 +12,7 @@ It applies two kinds of fix on its own: changes that don't alter what an app doe
 
 ## Run it
 
-- `/app-audit` audits the apps that changed since their last audit.
+- `/app-audit` audits the apps that changed since their last audit, plus the unchanged app audited longest ago.
 - `/app-audit all` audits every app.
 - `/app-audit my-app other-app` audits the apps you name.
 - `/app-audit open` lists the findings still waiting on you, without auditing.
