@@ -15,6 +15,10 @@ that is still in context. Standard library only.
     python3 session_text.py --at "2026-11-21 13:33"
                                             each message at that time, in full with nothing cut
                                             (copy the time from the line the message was printed on)
+    python3 session_text.py --since "2026-12-20"
+                                            only the turns from that local date or time on, for a
+                                            repeat check in a long session (with --all, every such
+                                            turn, not only the summarized ones)
 
 Text longer than PRINT_LIMIT characters is saved to a file instead (--out, or a file in
 the system's temporary folder), and only the user's own messages are printed, one short
@@ -111,6 +115,7 @@ def main():
     parser.add_argument("--max-chars", type=int, default=800)
     parser.add_argument("--out", type=Path, help="file for the text when it is too long to print")
     parser.add_argument("--at", metavar="TIME", help='print in full each message whose printed time starts with TIME, such as "2026-11-21 13:33"')
+    parser.add_argument("--since", metavar="TIME", help='only turns from this local date or time on, such as "2026-12-20" or "2026-12-20 14:00"')
     args = parser.parse_args()
 
     turns = []
@@ -159,6 +164,12 @@ def main():
     if not shown:
         print("Nothing in this session was summarized, so every turn is already in context.")
         return
+    if args.since:
+        # Local times print as "YYYY-MM-DD HH:MM TZ", so comparing the text compares the times.
+        shown = [turn for turn in shown if turn[0] >= args.since.strip()]
+        if not shown:
+            print(f'No {"turn" if args.all else "summarized turn"} from "{args.since}" on.')
+            return
     # The user's own messages are kept whole: a request in the middle of a long one would otherwise be in neither
     # the one-line list nor the saved file (2026-11-26 overnight review).
     full = "\n".join(f"[{stamp}] {role}: {text if role == 'USER' else shorten(text, args.max_chars)}\n" for stamp, role, text in shown)
