@@ -238,7 +238,8 @@ def log_header(path):
     """The log's text above its first entry."""
     text = read(path) or ""
     text = text[:20000]
-    m = re.search(r"<!--[^\n]*new entries[^\n]*-->", text, re.I)
+    # Only a marker on its own line counts: a header can quote it in a sentence.
+    m = re.search(r"^[ \t]*<!--[^\n]*new entries[^\n]*-->", text, re.I | re.M)
     if m:
         return text[:m.end()]
     # No marker: the header ends at the first entry, which is a dated heading or a line
