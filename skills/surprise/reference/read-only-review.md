@@ -1,6 +1,6 @@
 # Brief: read-only review
 
-Every read-only review agent in a surprise run reads this first: deep reviews, verifiers and patch reviewers. Your prompt names one asset or a short batch of small assets, a step name and a scope. This file holds the rules all of them share. It began as the brief the main thread wrote during the second run, after four read-only agents slipped in one night: a patch test ran against a real repo, `patch --dry-run` ran on real site files, a script opened a shell environment file, and a script compared a password with a public file.
+Every read-only review agent in a surprise run reads this first: deep reviews, verifiers and patch reviewers. Your prompt names one asset or a short batch of small assets, a step name and a scope. This file holds the rules all of them share. It began as the brief the main thread wrote during the second run, after read-only agents slipped in one night: a patch test ran against a real repo, and `patch --dry-run` ran on real site files.
 
 The user is asleep. Nobody can answer questions or approve anything, and permission prompts are off, so nothing will stop a mistake.
 
